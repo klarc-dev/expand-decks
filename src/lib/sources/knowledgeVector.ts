@@ -7,6 +7,7 @@ export const KNOWLEDGE_EMBEDDING_QUERY_MODEL_ID = 'multilingual-e5-large-query';
 export const KNOWLEDGE_EMBEDDING_PASSAGE_MODEL_ID = 'multilingual-e5-large-passage';
 export const KNOWLEDGE_EMBEDDING_DIMENSION = 1024;
 const KNOWLEDGE_VECTOR_SCHEMA = 'mastra_vectors';
+const KNOWLEDGE_PG_CONNECT_TIMEOUT_MS = 30_000;
 
 export type KnowledgeQueryResult = {
   id: string;
@@ -112,6 +113,12 @@ export function knowledgeVectorStore(): KnowledgePgStore {
       connectionString: DATABASE_URL,
       schemaName: KNOWLEDGE_VECTOR_SCHEMA,
       max: 5,
+      // Each native embedding call blocks the event loop for about half a
+      // second, so a connection handshake started while a document is being
+      // embedded cannot finish inside the provider's 2s default and the
+      // ingestion fails with "connection timeout". Measured with two documents
+      // embedding in one process: 10 of 15 connects failed at 2s, none at 30s.
+      pgPoolOptions: { connectionTimeoutMillis: KNOWLEDGE_PG_CONNECT_TIMEOUT_MS },
       // Payload migrations own the extension/schema. Per-base tables remain
       // dynamic, so createIndex must not be disabled for the ingestion path.
       disableInit: false,

@@ -20,6 +20,9 @@ overrides:
   undici: '>=6.24.0'
 
 patchedDependencies:
+  '@payloadcms/drizzle@3.89.0':
+    hash: fe9aba18f76dc17cc3a80d174d26a581f61e3599840238826263f044229f1488
+    path: patches/@payloadcms__drizzle@3.89.0.patch
   payload-auth-plugin@0.7.13:
     hash: 2967989d8e861d67b70a4b0382d2481183bce98c663122d20ec87ac25d9205c6
     path: patches/payload-auth-plugin@0.7.13.patch
@@ -6302,7 +6305,7 @@ snapshots:
 
   '@payloadcms/db-postgres@3.89.0(@opentelemetry/api@1.9.0)(payload@3.89.0(graphql@16.13.2)(typescript@6.0.3))':
     dependencies:
-      '@payloadcms/drizzle': 3.89.0(@opentelemetry/api@1.9.0)(@types/pg@8.20.0)(payload@3.89.0(graphql@16.13.2)(typescript@6.0.3))(pg@8.20.0)
+      '@payloadcms/drizzle': 3.89.0(patch_hash=fe9aba18f76dc17cc3a80d174d26a581f61e3599840238826263f044229f1488)(@opentelemetry/api@1.9.0)(@types/pg@8.20.0)(payload@3.89.0(graphql@16.13.2)(typescript@6.0.3))(pg@8.20.0)
       '@types/pg': 8.20.0
       console-table-printer: 2.12.1
       drizzle-kit: 0.31.7
@@ -6343,7 +6346,7 @@ snapshots:
       - sqlite3
       - supports-color
 
-  '@payloadcms/drizzle@3.89.0(@opentelemetry/api@1.9.0)(@types/pg@8.20.0)(payload@3.89.0(graphql@16.13.2)(typescript@6.0.3))(pg@8.20.0)':
+  '@payloadcms/drizzle@3.89.0(patch_hash=fe9aba18f76dc17cc3a80d174d26a581f61e3599840238826263f044229f1488)(@opentelemetry/api@1.9.0)(@types/pg@8.20.0)(payload@3.89.0(graphql@16.13.2)(typescript@6.0.3))(pg@8.20.0)':
     dependencies:
       console-table-printer: 2.12.1
       dequal: 2.0.3

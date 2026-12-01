@@ -1,0 +1,34 @@
+diff --git a/dist/updateJobs.js b/dist/updateJobs.js
+index 9e89f8d266022ce1aa8c7231467db2d303fca1cc..e3edfa6d6f5baf1b4de4ab53caebcf5816a253ef 100644
+--- a/dist/updateJobs.js
++++ b/dist/updateJobs.js
+@@ -1,3 +1,4 @@
++import { and, eq, inArray } from 'drizzle-orm';
+ import toSnakeCase from 'to-snake-case';
+ import { findMany } from './find/findMany.js';
+ import { upsertRow } from './upsertRow/index.js';
+@@ -54,6 +55,24 @@ export const updateJobs = async function updateMany({ id, data, limit: limitArg,
+         return [];
+     }
+     const db = getPrimaryDb(this, await getTransaction(this, req));
++    // Backport of the atomic job claim shipped in 3.94.0 (payloadcms/payload#18709).
++    // A claim only sets `processing: true`. Without this, two runners that read
++    // the same candidates both "claim" them and run every job twice. Only the
++    // runner whose conditional UPDATE changed the row keeps the job.
++    const isClaim = data.processing === true && Object.keys(data).every((field)=>field === 'processing' || field === 'updatedAt');
++    if (isClaim) {
++        const table = this.tables[tableName];
++        const claimed = await db.update(table).set({
++            processing: true
++        }).where(and(inArray(table.id, jobs.docs.map((job)=>job.id)), eq(table.processing, false))).returning({
++            id: table.id
++        });
++        const claimedIDs = new Set(claimed.map((row)=>row.id));
++        jobs.docs = jobs.docs.filter((job)=>claimedIDs.has(job.id));
++        if (!jobs.docs.length) {
++            return [];
++        }
++    }
+     const results = [];
+     // TODO: We need to batch this to reduce the amount of db calls. This can get very slow if we are updating a lot of rows.
+     for (const job of jobs.docs){

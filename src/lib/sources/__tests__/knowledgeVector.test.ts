@@ -10,7 +10,23 @@ vi.mock('@mastra/fastembed', () => ({
 vi.mock('@mastra/pg', () => ({ PgVector: vi.fn() }));
 vi.mock('../../env', () => ({ DATABASE_URL: 'postgres://unused' }));
 
-import { embedKnowledgeQuery, embedKnowledgeValues } from '../knowledgeVector';
+import { PgVector } from '@mastra/pg';
+
+import {
+  embedKnowledgeQuery,
+  embedKnowledgeValues,
+  knowledgeVectorStore,
+} from '../knowledgeVector';
+
+describe('knowledge vector store pool', () => {
+  it('waits out event-loop stalls from native embedding before giving up on a connection', () => {
+    knowledgeVectorStore();
+
+    expect(vi.mocked(PgVector).mock.calls[0]![0]).toMatchObject({
+      pgPoolOptions: { connectionTimeoutMillis: 30_000 },
+    });
+  });
+});
 
 describe('knowledge embedding memory bounds', () => {
   beforeEach(() => {

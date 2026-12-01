@@ -11,6 +11,9 @@ ignoredBuiltDependencies:
   - '@parcel/watcher'
 
 patchedDependencies:
+  # Backport of Payload 3.94.0's atomic job claim: without it every queue
+  # consumer that polls on the same minute runs the same jobs. Drop on upgrade.
+  '@payloadcms/drizzle@3.89.0': patches/@payloadcms__drizzle@3.89.0.patch
   payload-auth-plugin@0.7.13: patches/payload-auth-plugin@0.7.13.patch
 
 overrides:
