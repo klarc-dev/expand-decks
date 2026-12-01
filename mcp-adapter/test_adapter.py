@@ -237,10 +237,17 @@ def test_upload_link_is_fetched_only_from_the_approved_file_store():
         calls.append(str(req.url))
         if req.url.path == "/api/users/login":
             return login(1)
+        if req.url.host == "signed.test":
+            assert "authorization" not in req.headers and "x-amz-signature" in str(req.url).lower()
+            return httpx.Response(200, content=b"\x89PNG-bytes")
         if req.url.host == "files.test":
             assert "authorization" not in req.headers and "cookie" not in req.headers
             if req.url.path == "/moved":
                 return httpx.Response(302, headers={"location": ORIGIN + "/api/users/me"})
+            if req.url.path == "/f/file_1":
+                return httpx.Response(302, headers={"location": "https://signed.test/lobe/figure.png?X-Amz-Signature=abc"})
+            if req.url.path == "/loop":
+                return httpx.Response(302, headers={"location": store + "/loop"})
             return httpx.Response(200, content=b"" if req.url.path == "/empty" else b"\x89PNG-bytes")
         assert req.url.path == "/api/media" and b"\x89PNG-bytes" in req.read()
         assert b'filename="figure.png"' in req.content and b"image/png" in req.content
@@ -253,13 +260,21 @@ def test_upload_link_is_fetched_only_from_the_approved_file_store():
     with client(handler, upload_origins=[store], enable_writes=True) as app:
         assert upload(app, store + "/lobe/figure.png?X-Amz-Signature=abc")["structuredContent"] == {
             "doc": {"id": 9, "filename": "figure.png"}}
+        # A redirect to an origin that is not approved is refused, not followed.
+        assert "approved for this connector" in str(upload(app, store + "/f/file_1"))
+        assert not any("signed.test" in call for call in calls)
+    with client(handler, upload_origins=[store, "https://signed.test"], enable_writes=True) as app:
+        assert upload(app, store + "/f/file_1")["structuredContent"]["doc"]["id"] == 9
+        assert "HTTP 302" in str(upload(app, store + "/loop"))
+    calls.clear()
+    with client(handler, upload_origins=[store], enable_writes=True) as app:
         sent = len(calls)
         for url in (ORIGIN + "/api/users/me", "http://files.test/a.png", "https://files.test.evil.test/a.png",
                     "https://user:pw@files.test/a.png", "https://169.254.169.254/latest", "file:///etc/passwd"):
             assert "approved for this connector" in str(upload(app, url))
         assert upload(app, store + "/a.png", base64="AAAA")["isError"]
         assert len(calls) == sent
-        assert "HTTP 302" in str(upload(app, store + "/moved"))
+        assert "approved for this connector" in str(upload(app, store + "/moved"))
         assert "empty file" in str(upload(app, store + "/empty"))
         assert not any("/api/users/me" in call for call in calls)
     with client(unexpected, enable_writes=True) as app:

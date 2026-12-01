@@ -21,6 +21,7 @@ MAX_REQUEST_BYTES = 12 * 1024 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 MAX_AUTH_BYTES = 128 * 1024
 MAX_REFUSAL_BYTES = 64 * 1024
+MAX_UPLOAD_REDIRECTS = 1
 # Refusals that describe the caller's own input or a stale precondition. Their
 # reason is safe to return and is what lets the caller correct the request.
 REFUSAL_STATUSES = {400, 409, 413, 422, 423}
@@ -127,35 +128,48 @@ class SlidesAPI:
             self.next_login = 0.0
             return self.session.token
 
+    def check_upload_link(self, url):
+        origin = None
+        if isinstance(url, str) and len(url) <= 4096:
+            try:
+                parts = urlsplit(url)
+                origin = validate_origin("https://" + parts.netloc) if parts.scheme == "https" else None
+            except ValueError:
+                pass
+        if origin is None or origin not in self.upload_origins:
+            raise ToolError("Upload links are only accepted from the file store approved for this connector"
+                            if self.upload_origins else "This connector does not accept upload links")
+
     async def resolve_upload(self, body):
         """Replace an approved file-store link by the bytes it serves."""
         file = body.get("file") if isinstance(body, dict) else None
         if not isinstance(file, dict) or "url" not in file:
             return body
         url = file["url"]
-        if "base64" in file or not isinstance(url, str) or len(url) > 4096:
+        if "base64" in file:
             raise ToolError("Invalid Slides upload file")
-        try:
-            origin = validate_origin("https://" + urlsplit(url).netloc) if urlsplit(url).scheme == "https" else None
-        except ValueError:
-            origin = None
-        if origin is None or origin not in self.upload_origins:
-            raise ToolError("Upload links are only accepted from the file store approved for this connector"
-                            if self.upload_origins else "This connector does not accept upload links")
         contents = bytearray()
         try:
-            # No Slides credentials, cookies or redirects: the link is the only authority.
-            async with asyncio.timeout(REQUEST_DEADLINE_SECONDS), self.slots, \
-                    self.client.stream("GET", url, headers={"Accept": "*/*"}) as response:
-                if response.status_code != 200:
-                    raise ToolError(f"The file store refused the upload link (HTTP {response.status_code}). "
-                                    "Request a fresh link for the file")
-                if response.headers.get("Content-Encoding", "identity").lower() != "identity":
-                    raise ToolError("The file store returned an unexpected response format")
-                async for chunk in response.aiter_bytes():
-                    if len(contents) + len(chunk) > MAX_UPLOAD_BYTES:
-                        raise ToolError("Slides upload exceeds 8 MiB")
-                    contents.extend(chunk)
+            # No Slides credentials or cookies: the link is the only authority. A file
+            # store may hand out a stable link that redirects once to a signed one;
+            # that hop is followed only to another approved origin.
+            async with asyncio.timeout(REQUEST_DEADLINE_SECONDS), self.slots:
+                for hop in range(MAX_UPLOAD_REDIRECTS + 1):
+                    self.check_upload_link(url)
+                    async with self.client.stream("GET", url, headers={"Accept": "*/*"}) as response:
+                        if response.status_code in {301, 302, 303, 307, 308} and hop < MAX_UPLOAD_REDIRECTS:
+                            url = response.headers.get("Location")
+                            continue
+                        if response.status_code != 200:
+                            raise ToolError(f"The file store refused the upload link (HTTP {response.status_code}). "
+                                            "Request a fresh link for the file")
+                        if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+                            raise ToolError("The file store returned an unexpected response format")
+                        async for chunk in response.aiter_bytes():
+                            if len(contents) + len(chunk) > MAX_UPLOAD_BYTES:
+                                raise ToolError("Slides upload exceeds 8 MiB")
+                            contents.extend(chunk)
+                        break
         except (httpx.RequestError, TimeoutError):
             raise ToolError("The upload link could not be read. Nothing was uploaded") from None
         if not contents:
