@@ -41,13 +41,15 @@ describe('backfillStaleKnowledgeDocuments', () => {
     );
   });
 
-  it('selects only indexed documents below the current retrieval version', async () => {
+  it('selects indexed and failed documents below the current retrieval version', async () => {
     const payload = payloadWith([]);
 
     await backfillStaleKnowledgeDocuments(payload);
 
     const where = (payload.find.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
     expect(JSON.stringify(where)).toContain(`"less_than":${KNOWLEDGE_RETRIEVAL_VERSION}`);
+    expect(JSON.stringify(where)).toContain('"in":["indexed","failed"]');
+    expect(JSON.stringify(where)).not.toMatch(/pending|"indexing"/);
   });
 
   it('keeps draining the backlog when one document fails', async () => {

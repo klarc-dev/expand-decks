@@ -163,6 +163,7 @@ describe('knowledge ingestion runner', () => {
     ).rejects.toThrow('vector unavailable');
     expect(state.updates.at(-1)).toMatchObject({
       indexingStatus: 'failed',
+      retrievalVersion: KNOWLEDGE_RETRIEVAL_VERSION,
       errorMessage: 'vector unavailable',
     });
   });

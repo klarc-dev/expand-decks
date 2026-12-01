@@ -13,10 +13,15 @@ type BackfillPayload = {
   logger: { info: (...args: unknown[]) => void; error: (...args: unknown[]) => void };
 };
 
-/** Documents indexed before the current retrieval version, oldest first. */
+/**
+ * Documents last processed before the current retrieval version, oldest first.
+ * Failures are included: a version bump is how an ingestion fix ships, so the
+ * documents it broke must be retried by it. The runner stamps the version on a
+ * failure too, which bounds this to one automatic retry per version.
+ */
 const staleWhere = {
   and: [
-    { indexingStatus: { equals: INDEXING_STATUS.indexed } },
+    { indexingStatus: { in: [INDEXING_STATUS.indexed, INDEXING_STATUS.failed] } },
     {
       or: [
         { retrievalVersion: { exists: false } },
@@ -27,8 +32,8 @@ const staleWhere = {
 };
 
 /**
- * Requeues documents whose indexed representation predates the current
- * retrieval version. Without this, bumping KNOWLEDGE_RETRIEVAL_VERSION would
+ * Requeues documents whose indexed representation, or last failed attempt,
+ * predates the current retrieval version. Without this, bumping KNOWLEDGE_RETRIEVAL_VERSION would
  * only mark old chunks as stale while continuing to serve them: the new and old
  * embedding representations are not comparable, so mixed results rank
  * arbitrarily. Each run claims one bounded batch and the owner schedules another

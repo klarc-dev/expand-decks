@@ -470,6 +470,9 @@ export async function runKnowledgeIngestTask(
       documentId,
       {
         indexingStatus: INDEXING_STATUS.failed,
+        // Record the attempt so the reindex backfill retries a failure once per
+        // retrieval version instead of every minute.
+        retrievalVersion: KNOWLEDGE_RETRIEVAL_VERSION,
         errorMessage: message.slice(0, ERROR_LIMIT),
       },
       req as PayloadRequest,
