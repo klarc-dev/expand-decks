@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { openSourceToolsets } from '../knowledgeConnector';
 import { KNOWLEDGE_MIN_SCORE } from '../knowledgeRetrieval';
+import { KNOWLEDGE_RETRIEVAL_VERSION } from '../knowledgeVersion';
 import type { ResolvedSource } from '../types';
 
 const source = (overrides: Partial<ResolvedSource> = {}): ResolvedSource => ({
@@ -59,7 +60,7 @@ describe('openSourceToolsets', () => {
         queryVector: Array(384).fill(0.1),
         topK: 30,
         minScore: KNOWLEDGE_MIN_SCORE,
-        filter: { knowledgeBaseId: '42', retrievalVersion: 4 },
+        filter: { knowledgeBaseId: '42', retrievalVersion: KNOWLEDGE_RETRIEVAL_VERSION },
       }),
     );
     expect(result).toMatchObject({

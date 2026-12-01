@@ -12,6 +12,8 @@ Production is a GitHub-backed Docker Compose application in Coolify.
 - Persistent host paths:
   - `/home/joachim/docker/expand-decks/postgres`
   - `/home/joachim/docker/expand-decks/media`
+  - `/home/joachim/docker/expand-decks/model-cache` (knowledge embedding model,
+    downloaded from Hugging Face on first use and reused across redeploys)
 
 Coolify owns Traefik routing and TLS. The Compose file only declares HSTS
 middleware labels and the external `coolify` network.

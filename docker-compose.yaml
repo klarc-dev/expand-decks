@@ -78,6 +78,9 @@ services:
       NODE_OPTIONS: "--max-old-space-size=3072"
     volumes:
       - /home/joachim/docker/expand-decks/media:/app/media
+      # Embedding model cache (2.2 GB): survives redeploys so indexing and
+      # retrieval do not depend on a fresh download after every release.
+      - /home/joachim/docker/expand-decks/model-cache:/root/.cache/mastra
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(async r => process.exit(r.ok && (await r.json()).status === 'ok' ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
@@ -138,6 +141,9 @@ services:
       NEXT_TELEMETRY_DISABLED: "1"
     volumes:
       - /home/joachim/docker/expand-decks/media:/app/media
+      # Embedding model cache (2.2 GB): survives redeploys so indexing and
+      # retrieval do not depend on a fresh download after every release.
+      - /home/joachim/docker/expand-decks/model-cache:/root/.cache/mastra
     healthcheck:
       test: ["CMD", "node", "-e", "process.kill(1, 0)"]
       interval: 30s

@@ -216,6 +216,7 @@ import { POST as POST_RUN_ACTION } from '../app/(payload)/api/agent-draft/[runId
 import { AgentRuns } from '../collections/AgentRuns';
 import { runAgentDraftTask } from '../jobs/agentDraft';
 import { KNOWLEDGE_MIN_SCORE } from '../lib/sources/knowledgeRetrieval';
+import { KNOWLEDGE_RETRIEVAL_VERSION } from '../lib/sources/knowledgeVersion';
 
 async function queueRun(
   sourcePolicy: { mode: 'exclusive' | 'multiple'; sourceIds: string[] },
@@ -359,7 +360,7 @@ describe('exclusive source admin-to-worker acceptance', () => {
     expect(state.knowledgeQuery).toHaveBeenCalledWith(
       expect.objectContaining({
         indexName: 'knowledge_42',
-        filter: { knowledgeBaseId: '42', retrievalVersion: 4 },
+        filter: { knowledgeBaseId: '42', retrievalVersion: KNOWLEDGE_RETRIEVAL_VERSION },
         minScore: KNOWLEDGE_MIN_SCORE,
       }),
     );
