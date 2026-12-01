@@ -1,5 +1,13 @@
 # Personal Slides connector for LobeHub
 
+## Klarc pilot
+
+The personal connector **Slides** at `lobe.klarc.eu` points to `https://slides-mcp.klarc.eu/mcp`. It is a read-only pilot using a dedicated author in **Slides MCP Pilot**, not an identity with access to existing organisations. Native Slides permissions still apply, including the shared read scope for ordinary media uploads.
+
+The pilot is a standalone Compose project at `/opt/slides-authoring-mcp` on `klarc`, using the existing Coolify Traefik ingress without publishing a host port. To stop it, disable the personal connector in LobeHub, then run `docker compose stop` from that directory. The pinned image revision is in the host's Compose file. Keep the mounted secret files on the server and out of Git.
+
+For browser setup or use, see LobeHub’s [Custom MCP guide](https://lobehub.com/docs/usage/community/custom-mcp). In the desired chat or agent, open **Tools** or **Skills** and select the installed **Slides** connector.
+
 ## Build and configure
 
 Use `pnpm generate:agent-skills` to regenerate `mcp-adapter/openapi.json` and the LobeHub reference packaged with the `slides` skill. `pnpm generate:agent-skills:check` checks both in CI. The registry is `scripts/slides-authoring.ts`; Payload fields, block specs and native request contracts supply the inputs. The pinned FastMCP adapter registers the explicit catalogue at startup. It is not the retired in-app MCP server.
@@ -24,7 +32,7 @@ Mount secrets read-only and readable by UID/GID `10001`. Never use an account sh
 
 In a personal LobeHub workspace register the custom MCP as **Streamable HTTP**, URL `https://<connector-host>/mcp`, header `Authorization: Bearer <connector-token>`. Discover tools with writes disabled, then verify the role and organisation before enabling writes. Verify separate browser login to Slides: MCP authenticates tool calls, not artifact links or confirmations. For confirmation, follow the returned link in a browser independently signed into the same Slides account. Closing the page does not confirm anything. Use the browser's explicit cancel action if an issued link must be consumed without deleting.
 
-For an API-based setup in self-hosted LobeHub, `GET /api/v1/mcp-servers` lists the caller’s connectors. Register with `POST /api/v1/mcp-servers` using the personal API key with `mcp:write`. The request includes `identifier`, `name`, `serverUrl`, `isEnabled: false`, and `credentials: { type: 'bearer', token }`. Send the token through a secret-aware client, not command-line arguments or a checked-in file. Call `POST /api/v1/mcp-servers/{id}/sync` to discover tools, then read `GET /api/v1/mcp-servers/{id}` to verify status and the tool list. With adapter writes disabled, expect 14 read-only tools. Enable the connector with `PATCH /api/v1/mcp-servers/{id}` only after verifying its owner and Slides scope. Sync again after changing the adapter’s write setting. Discovery alone does not prove chat can invoke the connector or supply attachment bytes.
+For an API-based setup in self-hosted LobeHub, `GET /api/v1/mcp-servers` lists the caller’s connectors. Register with `POST /api/v1/mcp-servers` using the personal API key with `mcp:write`. The request includes `identifier`, `name`, `serverUrl`, `isEnabled: false`, and `credentials: { type: 'bearer', token }`. Send the token through a secret-aware client, not command-line arguments or a checked-in file. Call `POST /api/v1/mcp-servers/{id}/sync` to discover tools, then read `GET /api/v1/mcp-servers/{id}` to verify status and the tool list. With adapter writes disabled, compare the discovered tool names with `mcp-adapter/openapi.json` operations marked `x-slides-write: false` (15 at the pilot revision). Enable the connector with `PATCH /api/v1/mcp-servers/{id}` only after verifying its owner and Slides scope. Sync again after changing the adapter’s write setting. Discovery alone does not prove chat can invoke the connector or supply attachment bytes.
 
 The adapter does not follow redirects, forward caller credentials, download arbitrary URLs, or automatically repeat writes. It refreshes its in-memory Payload JWT and only retries an idempotent GET once after a confirmed 401. Uploads require bytes from an approved local attachment (not a URL): use `{file:{filename,base64,contentType?},_payload:{...}}` inside the tool body. Limits are 8 MiB decoded per upload, 12 MiB inbound MCP request and 4 MiB upstream response. Never include request bodies, tokens, confirmation URLs, internal evidence or brief content in release logs.
 
