@@ -82,7 +82,7 @@ export function renderAuthoringTools() {
     '- Use the slide commands to edit one slide without replacing the rest. Fetch the latest revision before writing; do not replay a write whose outcome is unknown.',
     '- For deletion, send the confirmation link to the human. Never attempt to perform browser confirmation on their behalf.',
     '- Request permission before any costly draft, rebuild, visibility-affecting change or other write. Reconcile uncertain writes with list/read/status tools before considering a retry.',
-    '- If the connector is unavailable, preserve the local authoring workflow rather than inventing tools, credentials or public links.',
+    '- If the connector is unavailable or refuses access, say so and stop. It is the only route to Slides from chat: never invent tools, credentials or public links.',
     '- The connector is already signed in to Slides. Never ask the human to log in, open a browser or switch device so that you can write; a browser session is only needed for them to open exports and confirm deletions.',
     '- Every text field has a visible-length limit, stated in its schema description and in the [schema reference](schema.md). Check it before writing. A page that exceeds it needs a layout with more room (`table` for tabular content, `cardGrid` or `twoCols` for parallel items) or a second slide, not a retry.',
     '- To reproduce an existing document, keep one source page per slide in the original order and copy the wording, figures and references unchanged. Only the layout changes. Do not summarise, merge, reorder or move pages to an appendix unless asked.',

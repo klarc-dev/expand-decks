@@ -24,7 +24,6 @@ import {
   buildWriterInstructions,
 } from '../src/agents/prompts/phases';
 import { generateAuthoringContract, renderAuthoringTools } from './generate-authoring-contract';
-import { SLIDES_OPERATIONS } from './slides-operations.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUTS = {
@@ -35,7 +34,6 @@ const OUTPUTS = {
   mastra: path.join(ROOT, '.agents/skills/slides/references/mastra-prompts.md'),
   tools: path.join(ROOT, '.agents/skills/slides/references/lobehub-tools.md'),
   openapi: path.join(ROOT, 'mcp-adapter/openapi.json'),
-  operations: path.join(ROOT, '.agents/skills/slides/references/operations.md'),
 };
 
 // Read the emitted admin fields (factories may expand) and the actual draft schema
@@ -171,15 +169,14 @@ function renderSchemaReference(): string {
   return `<!-- GENERATED FILE. Run pnpm generate:agent-skills. Do not edit manually. -->
 # Deck schema reference
 
-This reference is generated from \`src/blocks/spec/\`, \`src/documents/templates.ts\`, and the attached layout contracts. It is the schema-aware companion to the handwritten operational guidance in the deck skills.
+This reference is generated from the Slides block specifications, document templates and layout contracts. These are the exact shapes the connector's \`create_deck\` and \`manage_deck_slides\` tools accept.
 
 ## Authoring invariants
 
 - Block fields, Payload metadata, AI draftability, visible-text limits, prompt prose, semantic roles, and layout capacities come from the block-spec DSL.
 - Use the exact \`blockType\` values below. Do not invent use-case-specific layouts or fields.
-- Fields marked **Payload only** may still be required when authoring a saved/rendered block.
+- Fields marked **Payload only** are set through the connector like any other field and may be required. Only the native AI draft leaves them empty.
 - \`footnotes\` are generated as shared fields only for specs with citations enabled.
-- Use \`pnpm deck:seed <name>\` and the typed seed data, not raw SQL or one-off tooling.
 
 ## Document templates
 
@@ -259,99 +256,32 @@ Writer fingerprints are listed in the layout table above.
 `;
 }
 
-function renderOperationsReference(): string {
-  const operationRows = SLIDES_OPERATIONS.production
-    .map(
-      (operation) => `| \`${operation.usage}\` | ${operation.purpose} | \`${operation.effect}\` |`,
-    )
-    .join('\n');
-  const safeguards = SLIDES_OPERATIONS.production.flatMap((operation) =>
-    (operation.safeguards ?? []).map((safeguard) => `- \`${operation.verb}\`: ${safeguard}`),
-  );
-  const boundaries = SLIDES_OPERATIONS.externalBoundaries
-    .map((boundary) => `- \`${boundary.method} ${boundary.path}\`: ${boundary.purpose}`)
-    .join('\n');
-  return `<!-- GENERATED FILE. Run pnpm generate:agent-skills. Do not edit manually. -->
-# Deck operations reference
-
-This reference is generated from the same operational contract consumed by \`pnpm prod help\`.
-
-## Local authoring and build
-
-${SLIDES_OPERATIONS.local.map((operation) => `- \`${operation.command}\`: ${operation.purpose}`).join('\n')}
-
-## Production CLI
-
-| Command | Purpose | Effect |
-| --- | --- | --- |
-${operationRows}
-
-### Production safeguards
-
-${safeguards.join('\n')}
-
-Production mutations require explicit user authorization. Start with \`pnpm prod status\`; prefer a committed, narrowly scoped inspection script before any mutation.
-
-## Canonical external boundary
-
-${boundaries}
-
-## MCP policy
-
-- Deck MCP available: **${SLIDES_OPERATIONS.mcp.available ? 'yes' : 'no'}**
-- ${SLIDES_OPERATIONS.mcp.policy}
-- Decision record: \`${SLIDES_OPERATIONS.mcp.decisionRecord}\`
-`;
-}
-
 function renderSlidesSkill(): string {
   return `---
 name: slides
-description: Use for authoring, reviewing, revising, and building slides in the Payload + Slidev deck repository. Schema and Mastra prompt knowledge are generated from the application SSOT.
+description: Create, edit, build and export Slides decks through the Slides connector tools. Use when the user asks for a presentation, deck, slides, carousel, report or sales sheet, or wants an existing one changed or exported.
 ---
 
 # Slides
 
-Use this skill for manual slide creation, review, revision, seed scripts, and build verification.
+Every action goes through the tools of the **Slides** connector, listed with their rules in the [tool reference](references/lobehub-tools.md). The connector is the only route to Slides: when its tools are missing or refuse access, tell the user and stop.
 
-## Start with the task
+## Workflow
 
-- Choose a layout or find a native field (people, media, navigation, actions): start with the [capability finder](references/capabilities.md). Follow the layout link for exact fields.
-- Check template eligibility, field constraints and relationships: [schema](references/schema.md).
-- [Layout prompt catalogue](references/layout-prompts.md)
-- [Mastra workflow prompts](references/mastra-prompts.md)
-- [Local, production, and REST operations](references/operations.md)
-- [Generated LobeHub tools](references/lobehub-tools.md), available when the personal connector is configured.
+1. **Load the tools.** If the Slides tools are not in your tool list, activate the connector named \`slides\`. Done when \`list_decks\` answers.
+2. **Find the deck.** For an existing deck, call \`list_decks\`, then \`get_deck\` and \`get_deck_slides\`. Done when you hold the deck ID and its slide \`revision\`, or know the deck is new.
+3. **Write the slides.** Choose the template and one layout per slide with the [capability finder](references/capabilities.md). Take exact field names, required fields and limits from the [schema](references/schema.md), and the writing guidance of each layout from the [layout catalogue](references/layout-prompts.md). Bind people, media and navigation to their native fields. Done when every slide is a typed block with every required field set and every text within its limit.
+4. **Save.** For a new deck, send one \`create_deck\` call with \`title\` and all \`slides\`. For an existing deck, send one \`manage_deck_slides\` call per slide (\`insert\`, \`update\` or \`move\`) with the latest \`revision\` as \`expectedRevision\`, and \`update_deck\` for the title, language and settings. Done when every call returned the saved deck or slide. After a refusal, correct the field it names and send again. After an unknown outcome, read the deck before sending anything again.
+5. **Build and deliver.** Every save queues the native build. Call \`get_deck_outputs\` until \`status\` is \`success\` or \`failed\`. Done when the user has the deck ID, the status and every export link, or the failure reason. They open the links in a browser signed in to Slides.
 
-Regenerate these references with \`pnpm generate:agent-skills\` after block-spec, template, or Mastra prompt changes. Check freshness with \`pnpm generate:agent-skills:check\`.
+## Other requests
 
-## Source-of-truth boundary
-
-The generated references are projections of the runtime SSOT:
-
-- Block schemas, limits, layout contracts, and layout prose come from \`ALL_SPECS\` and document templates.
-- Gather, research, structure, writer, and visual instructions come from the Mastra prompt module used by runtime agents.
-- Manual authoring still does not invoke the Mastra workflow. It does not automatically perform source gathering, dossier grounding, schema repair, rubric loops, layout repair, or visual scoring.
-- Local, production, REST, and MCP guidance comes from the shared operations contract consumed by \`pnpm prod help\`.
-
-## Authoring and review workflow
-
-1. Use the capability finder before writing slide text. Bind people, media and navigation to native fields when appropriate. Do not simulate these in prose or CSS.
-2. Write content as visual structure, not a domain-specific template. Keep each slide self-explanatory and put the decision-maker outcome before the mechanism.
-3. Keep every field within the generated limits. Respect required fields, nested array limits, citation rules, and layout capacities.
-4. Author or update a generic \`scripts/seed-<name>.ts\` file. Do not create per-case CLI commands or leave \`tmp-*\` scripts behind.
-5. Run \`NODE_ENV=development pnpm deck:seed <name>\`, then \`NODE_ENV=development pnpm deck:build <id>\`.
-6. Inspect the exported PDF, not only the browser preview. For relationships, verify the intended profile and actual image in the export. For navigation, verify the destination page, not just the presence of a link. Check truncation, footnotes and footer behavior.
-7. For review or revision, apply the Mastra prompt references as a quality rubric, then inspect the actual rendered PDF.
-
-## Production workflow
-
-1. Read the generated operations reference before touching production.
-2. Run \`pnpm prod status\` to identify the deployed SHA and queue state.
-3. Use \`pnpm prod pull\` when production data should be inspected or reproduced locally; it never writes to production.
-4. Use \`pnpm prod run\` only for a committed, narrowly scoped top-level script. Read-only inspection is preferred.
-5. Treat \`seed-*\` and \`set-*\` scripts as production mutations. They require explicit user authorization and the CLI's \`--yes\` confirmation.
-6. Do not recreate the retired in-app MCP server. For LobeHub use only the separately deployed generated connector backed by authenticated canonical REST.
+- **AI draft from a brief or sources**: \`get_draft_sources\`, \`create_deck\` with empty \`slides\`, \`start_deck_draft\`, then \`get_deck_draft\` until the run ends. It spends model budget, so ask first. [What the draft does and how to review it](references/mastra-prompts.md).
+- **One slide**: \`preview_slide\` to check it before saving, \`manage_slide_layout\` to change its layout, \`revise_slide\` to rewrite it with AI.
+- **Images and files**: \`list_media\` to reuse an asset, \`upload_media\` to add one.
+- **Grounding documents**: the knowledge base tools.
+- **Brand and fonts**: \`list_brands\`, \`list_fonts\`, \`update_brand\`.
+- **Deletion**: the deletion tools return a confirmation link. Give it to the human, who confirms in Slides.
 
 ## Content rules
 
@@ -359,12 +289,9 @@ The generated references are projections of the runtime SSOT:
 - Titles are concise plain text without ending punctuation or Markdown.
 - Use the exact facts supplied by the brief or sources. Do not invent case-specific facts, dates, figures, citations, or URLs.
 - Use \`table\` for multi-criterion comparisons, \`timeline\` for ordered phases, and \`mermaid\` for relationships or flows that a list cannot explain.
-- For Mermaid, fully label nodes, put a verb on every edge, use \`<br/>\` for line breaks, and verify the rendered diagram.
-
-## Verification
-
-Run \`pnpm typecheck\` and \`pnpm exec eslint <touched files>\`. For a built deck, require a successful PDF and SPA build plus visual PDF inspection. Preserve build-queue suppression when a seed or internal patch writes through Payload.
-  `;
+- Write each slide as visual structure that explains itself, with the outcome for the decision-maker before the mechanism.
+- For Mermaid, fully label nodes, put a verb on every edge and use \`<br/>\` for line breaks.
+`;
 }
 
 export const GENERATED_FILES: Record<string, string> = {
@@ -375,7 +302,6 @@ export const GENERATED_FILES: Record<string, string> = {
   [OUTPUTS.mastra]: renderMastraPrompts(),
   [OUTPUTS.tools]: renderAuthoringTools(),
   [OUTPUTS.openapi]: `${JSON.stringify(generateAuthoringContract(), null, 2)}\n`,
-  [OUTPUTS.operations]: renderOperationsReference(),
 };
 
 async function main() {

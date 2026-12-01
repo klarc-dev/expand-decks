@@ -1,7 +1,8 @@
 /**
- * Shared operational contract for deck tooling and generated agent guidance.
+ * Shared operational contract for deck tooling.
  * Keep executable behavior in the command implementations and expose its public
- * interface here so CLI help and the repository-local skill cannot drift apart.
+ * interface here so `pnpm prod help` cannot drift from it. The LobeHub `slides`
+ * skill is connector-only and no longer renders this contract.
  */
 export const SLIDES_OPERATIONS = {
   local: [

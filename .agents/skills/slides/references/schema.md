@@ -1,15 +1,14 @@
 <!-- GENERATED FILE. Run pnpm generate:agent-skills. Do not edit manually. -->
 # Deck schema reference
 
-This reference is generated from `src/blocks/spec/`, `src/documents/templates.ts`, and the attached layout contracts. It is the schema-aware companion to the handwritten operational guidance in the deck skills.
+This reference is generated from the Slides block specifications, document templates and layout contracts. These are the exact shapes the connector's `create_deck` and `manage_deck_slides` tools accept.
 
 ## Authoring invariants
 
 - Block fields, Payload metadata, AI draftability, visible-text limits, prompt prose, semantic roles, and layout capacities come from the block-spec DSL.
 - Use the exact `blockType` values below. Do not invent use-case-specific layouts or fields.
-- Fields marked **Payload only** may still be required when authoring a saved/rendered block.
+- Fields marked **Payload only** are set through the connector like any other field and may be required. Only the native AI draft leaves them empty.
 - `footnotes` are generated as shared fields only for specs with citations enabled.
-- Use `pnpm deck:seed <name>` and the typed seed data, not raw SQL or one-off tooling.
 
 ## Document templates
 
