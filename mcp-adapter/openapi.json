@@ -196,7 +196,7 @@
                               "description": "Titre principal de la diapositive de couverture · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "subtitle": {
-                              "description": "Paragraphe descriptif sous le titre",
+                              "description": "Paragraphe descriptif sous le titre. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -235,7 +235,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -328,7 +328,7 @@
                               "description": "Titre de la section · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "subtitle": {
-                              "description": "Description complémentaire sous le titre",
+                              "description": "Description complémentaire sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -367,7 +367,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -474,7 +474,7 @@
                               "description": "Citation ou affirmation principale · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "body": {
-                              "description": "Texte développant l’affirmation",
+                              "description": "Texte développant l’affirmation. Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -513,7 +513,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -521,7 +521,7 @@
                               ]
                             },
                             "footer": {
-                              "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.",
+                              "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -560,7 +560,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -656,7 +656,7 @@
                               "description": "Titre principal de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "lead": {
-                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -695,7 +695,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -703,7 +703,7 @@
                               ]
                             },
                             "intro": {
-                              "description": "Paragraphe d’introduction dans la colonne gauche",
+                              "description": "Paragraphe d’introduction dans la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -742,7 +742,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -750,7 +750,7 @@
                               ]
                             },
                             "leftFooter": {
-                              "description": "Texte ou statistique en bas de la colonne gauche",
+                              "description": "Texte ou statistique en bas de la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -789,7 +789,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -827,7 +827,7 @@
                                         "description": "Titre de la carte"
                                       },
                                       "description": {
-                                        "description": "Contenu descriptif de la carte",
+                                        "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                         "anyOf": [
                                           {
                                             "type": "object",
@@ -866,7 +866,7 @@
                                               "root"
                                             ],
                                             "additionalProperties": {},
-                                            "description": "Payload Lexical editor state, not Markdown."
+                                            "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                           },
                                           {
                                             "type": "null"
@@ -999,7 +999,7 @@
                               "description": "Titre principal de la grille · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "sidebarText": {
-                              "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun",
+                              "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -1038,7 +1038,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -1089,7 +1089,7 @@
                                         "description": "Titre de la carte"
                                       },
                                       "description": {
-                                        "description": "Contenu descriptif de la carte",
+                                        "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes.",
                                         "anyOf": [
                                           {
                                             "type": "object",
@@ -1128,7 +1128,7 @@
                                               "root"
                                             ],
                                             "additionalProperties": {},
-                                            "description": "Payload Lexical editor state, not Markdown."
+                                            "description": "Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes."
                                           },
                                           {
                                             "type": "null"
@@ -1240,7 +1240,7 @@
                               "description": "Titre principal de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "lead": {
-                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -1279,7 +1279,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -1405,7 +1405,7 @@
                               "description": "Titre de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "lead": {
-                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -1444,7 +1444,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -1498,7 +1498,7 @@
                                           "root"
                                         ],
                                         "additionalProperties": {},
-                                        "description": "Texte de la citation"
+                                        "description": "Texte de la citation. Payload Lexical editor state, not Markdown. Maximum 380 visible characters across all text nodes."
                                       },
                                       "authorName": {
                                         "type": "string",
@@ -1652,7 +1652,7 @@
                               "description": "Titre principal centré (ex. \"Merci\", \"Et maintenant ?\") · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "subtitle": {
-                              "description": "Phrase d’accroche sous le titre",
+                              "description": "Phrase d’accroche sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -1691,7 +1691,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -1723,7 +1723,7 @@
                               ]
                             },
                             "footerNote": {
-                              "description": "Texte en bas de la diapositive (optionnel)",
+                              "description": "Texte en bas de la diapositive (optionnel). Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -1762,7 +1762,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -1841,7 +1841,7 @@
                               "description": "Titre du tableau · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "lead": {
-                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -1880,7 +1880,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -1959,7 +1959,7 @@
                                                         "root"
                                                       ],
                                                       "additionalProperties": {},
-                                                      "description": "Payload Lexical editor state, not Markdown."
+                                                      "description": "Payload Lexical editor state, not Markdown. Maximum 420 visible characters across all text nodes."
                                                     },
                                                     {
                                                       "type": "null"
@@ -2091,7 +2091,7 @@
                               "description": "Titre de la frise · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "lead": {
-                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -2130,7 +2130,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -2274,7 +2274,7 @@
                               "description": "Titre du diagramme · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "lead": {
-                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -2313,7 +2313,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -2410,7 +2410,7 @@
                               "description": "Titre du programme (ex. \"Au programme\") · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                             },
                             "lead": {
-                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                              "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                               "anyOf": [
                                 {
                                   "type": "object",
@@ -2449,7 +2449,7 @@
                                     "root"
                                   ],
                                   "additionalProperties": {},
-                                  "description": "Payload Lexical editor state, not Markdown."
+                                  "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                 },
                                 {
                                   "type": "null"
@@ -2974,7 +2974,7 @@
       },
       "post": {
         "operationId": "manage_deck_slides",
-        "description": "Insert, patch, move, or prepare deletion of a single slide. First read its current revision with get_deck_slides. Only the human can confirm deletion in Slides.",
+        "description": "Insert, patch, move, or prepare deletion of a single slide. First read its current revision with get_deck_slides. A refusal names the field and the limit it exceeded: shorten or split that field, then send again. Only the human can confirm deletion in Slides.",
         "x-slides-select": [
           "deckId",
           "revision",
@@ -3066,7 +3066,7 @@
                                 "description": "Titre principal de la diapositive de couverture · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "subtitle": {
-                                "description": "Paragraphe descriptif sous le titre",
+                                "description": "Paragraphe descriptif sous le titre. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3105,7 +3105,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3198,7 +3198,7 @@
                                 "description": "Titre de la section · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "subtitle": {
-                                "description": "Description complémentaire sous le titre",
+                                "description": "Description complémentaire sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3237,7 +3237,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3344,7 +3344,7 @@
                                 "description": "Citation ou affirmation principale · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "body": {
-                                "description": "Texte développant l’affirmation",
+                                "description": "Texte développant l’affirmation. Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3383,7 +3383,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3391,7 +3391,7 @@
                                 ]
                               },
                               "footer": {
-                                "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.",
+                                "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3430,7 +3430,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3526,7 +3526,7 @@
                                 "description": "Titre principal de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3565,7 +3565,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3573,7 +3573,7 @@
                                 ]
                               },
                               "intro": {
-                                "description": "Paragraphe d’introduction dans la colonne gauche",
+                                "description": "Paragraphe d’introduction dans la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3612,7 +3612,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3620,7 +3620,7 @@
                                 ]
                               },
                               "leftFooter": {
-                                "description": "Texte ou statistique en bas de la colonne gauche",
+                                "description": "Texte ou statistique en bas de la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3659,7 +3659,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3697,7 +3697,7 @@
                                           "description": "Titre de la carte"
                                         },
                                         "description": {
-                                          "description": "Contenu descriptif de la carte",
+                                          "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                           "anyOf": [
                                             {
                                               "type": "object",
@@ -3736,7 +3736,7 @@
                                                 "root"
                                               ],
                                               "additionalProperties": {},
-                                              "description": "Payload Lexical editor state, not Markdown."
+                                              "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                             },
                                             {
                                               "type": "null"
@@ -3869,7 +3869,7 @@
                                 "description": "Titre principal de la grille · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "sidebarText": {
-                                "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun",
+                                "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -3908,7 +3908,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -3959,7 +3959,7 @@
                                           "description": "Titre de la carte"
                                         },
                                         "description": {
-                                          "description": "Contenu descriptif de la carte",
+                                          "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes.",
                                           "anyOf": [
                                             {
                                               "type": "object",
@@ -3998,7 +3998,7 @@
                                                 "root"
                                               ],
                                               "additionalProperties": {},
-                                              "description": "Payload Lexical editor state, not Markdown."
+                                              "description": "Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes."
                                             },
                                             {
                                               "type": "null"
@@ -4110,7 +4110,7 @@
                                 "description": "Titre principal de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -4149,7 +4149,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -4275,7 +4275,7 @@
                                 "description": "Titre de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -4314,7 +4314,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -4368,7 +4368,7 @@
                                             "root"
                                           ],
                                           "additionalProperties": {},
-                                          "description": "Texte de la citation"
+                                          "description": "Texte de la citation. Payload Lexical editor state, not Markdown. Maximum 380 visible characters across all text nodes."
                                         },
                                         "authorName": {
                                           "type": "string",
@@ -4522,7 +4522,7 @@
                                 "description": "Titre principal centré (ex. \"Merci\", \"Et maintenant ?\") · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "subtitle": {
-                                "description": "Phrase d’accroche sous le titre",
+                                "description": "Phrase d’accroche sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -4561,7 +4561,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -4593,7 +4593,7 @@
                                 ]
                               },
                               "footerNote": {
-                                "description": "Texte en bas de la diapositive (optionnel)",
+                                "description": "Texte en bas de la diapositive (optionnel). Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -4632,7 +4632,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -4711,7 +4711,7 @@
                                 "description": "Titre du tableau · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -4750,7 +4750,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -4829,7 +4829,7 @@
                                                           "root"
                                                         ],
                                                         "additionalProperties": {},
-                                                        "description": "Payload Lexical editor state, not Markdown."
+                                                        "description": "Payload Lexical editor state, not Markdown. Maximum 420 visible characters across all text nodes."
                                                       },
                                                       {
                                                         "type": "null"
@@ -4961,7 +4961,7 @@
                                 "description": "Titre de la frise · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -5000,7 +5000,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -5144,7 +5144,7 @@
                                 "description": "Titre du diagramme · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -5183,7 +5183,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -5280,7 +5280,7 @@
                                 "description": "Titre du programme (ex. \"Au programme\") · Entourez un terme de crochets pour le mettre en valeur : [Klarc]"
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -5319,7 +5319,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -5527,7 +5527,7 @@
                                 "maxLength": 180
                               },
                               "subtitle": {
-                                "description": "Paragraphe descriptif sous le titre",
+                                "description": "Paragraphe descriptif sous le titre. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -5566,7 +5566,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -5658,7 +5658,7 @@
                                 "maxLength": 180
                               },
                               "subtitle": {
-                                "description": "Description complémentaire sous le titre",
+                                "description": "Description complémentaire sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -5697,7 +5697,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -5803,7 +5803,7 @@
                                 "maxLength": 180
                               },
                               "body": {
-                                "description": "Texte développant l’affirmation",
+                                "description": "Texte développant l’affirmation. Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -5842,7 +5842,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -5850,7 +5850,7 @@
                                 ]
                               },
                               "footer": {
-                                "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.",
+                                "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -5889,7 +5889,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -5984,7 +5984,7 @@
                                 "maxLength": 180
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -6023,7 +6023,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -6031,7 +6031,7 @@
                                 ]
                               },
                               "intro": {
-                                "description": "Paragraphe d’introduction dans la colonne gauche",
+                                "description": "Paragraphe d’introduction dans la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -6070,7 +6070,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -6078,7 +6078,7 @@
                                 ]
                               },
                               "leftFooter": {
-                                "description": "Texte ou statistique en bas de la colonne gauche",
+                                "description": "Texte ou statistique en bas de la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -6117,7 +6117,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -6155,7 +6155,7 @@
                                           "description": "Titre de la carte"
                                         },
                                         "description": {
-                                          "description": "Contenu descriptif de la carte",
+                                          "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                           "anyOf": [
                                             {
                                               "type": "object",
@@ -6194,7 +6194,7 @@
                                                 "root"
                                               ],
                                               "additionalProperties": {},
-                                              "description": "Payload Lexical editor state, not Markdown."
+                                              "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                             },
                                             {
                                               "type": "null"
@@ -6326,7 +6326,7 @@
                                 "maxLength": 180
                               },
                               "sidebarText": {
-                                "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun",
+                                "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -6365,7 +6365,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -6416,7 +6416,7 @@
                                           "description": "Titre de la carte"
                                         },
                                         "description": {
-                                          "description": "Contenu descriptif de la carte",
+                                          "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes.",
                                           "anyOf": [
                                             {
                                               "type": "object",
@@ -6455,7 +6455,7 @@
                                                 "root"
                                               ],
                                               "additionalProperties": {},
-                                              "description": "Payload Lexical editor state, not Markdown."
+                                              "description": "Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes."
                                             },
                                             {
                                               "type": "null"
@@ -6566,7 +6566,7 @@
                                 "maxLength": 180
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -6605,7 +6605,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -6730,7 +6730,7 @@
                                 "maxLength": 180
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -6769,7 +6769,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -6823,7 +6823,7 @@
                                             "root"
                                           ],
                                           "additionalProperties": {},
-                                          "description": "Texte de la citation"
+                                          "description": "Texte de la citation. Payload Lexical editor state, not Markdown. Maximum 380 visible characters across all text nodes."
                                         },
                                         "authorName": {
                                           "type": "string",
@@ -6976,7 +6976,7 @@
                                 "maxLength": 180
                               },
                               "subtitle": {
-                                "description": "Phrase d’accroche sous le titre",
+                                "description": "Phrase d’accroche sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -7015,7 +7015,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -7047,7 +7047,7 @@
                                 ]
                               },
                               "footerNote": {
-                                "description": "Texte en bas de la diapositive (optionnel)",
+                                "description": "Texte en bas de la diapositive (optionnel). Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -7086,7 +7086,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -7164,7 +7164,7 @@
                                 "maxLength": 180
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -7203,7 +7203,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -7282,7 +7282,7 @@
                                                           "root"
                                                         ],
                                                         "additionalProperties": {},
-                                                        "description": "Payload Lexical editor state, not Markdown."
+                                                        "description": "Payload Lexical editor state, not Markdown. Maximum 420 visible characters across all text nodes."
                                                       },
                                                       {
                                                         "type": "null"
@@ -7413,7 +7413,7 @@
                                 "maxLength": 180
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -7452,7 +7452,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -7595,7 +7595,7 @@
                                 "maxLength": 180
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -7634,7 +7634,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -7729,7 +7729,7 @@
                                 "maxLength": 180
                               },
                               "lead": {
-                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                                "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                                 "anyOf": [
                                   {
                                     "type": "object",
@@ -7768,7 +7768,7 @@
                                       "root"
                                     ],
                                     "additionalProperties": {},
-                                    "description": "Payload Lexical editor state, not Markdown."
+                                    "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                                   },
                                   {
                                     "type": "null"
@@ -8177,7 +8177,7 @@
                             "maxLength": 180
                           },
                           "subtitle": {
-                            "description": "Paragraphe descriptif sous le titre",
+                            "description": "Paragraphe descriptif sous le titre. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -8216,7 +8216,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -8308,7 +8308,7 @@
                             "maxLength": 180
                           },
                           "subtitle": {
-                            "description": "Description complémentaire sous le titre",
+                            "description": "Description complémentaire sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -8347,7 +8347,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -8453,7 +8453,7 @@
                             "maxLength": 180
                           },
                           "body": {
-                            "description": "Texte développant l’affirmation",
+                            "description": "Texte développant l’affirmation. Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -8492,7 +8492,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 560 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -8500,7 +8500,7 @@
                             ]
                           },
                           "footer": {
-                            "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.",
+                            "description": "Message clé mis en avant dans un encadré en bas de la diapositive. Un début « Enjeu : … » devient le cartouche de l’encadré.. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -8539,7 +8539,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -8634,7 +8634,7 @@
                             "maxLength": 180
                           },
                           "lead": {
-                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -8673,7 +8673,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -8681,7 +8681,7 @@
                             ]
                           },
                           "intro": {
-                            "description": "Paragraphe d’introduction dans la colonne gauche",
+                            "description": "Paragraphe d’introduction dans la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -8720,7 +8720,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 480 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -8728,7 +8728,7 @@
                             ]
                           },
                           "leftFooter": {
-                            "description": "Texte ou statistique en bas de la colonne gauche",
+                            "description": "Texte ou statistique en bas de la colonne gauche. Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -8767,7 +8767,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -8805,7 +8805,7 @@
                                       "description": "Titre de la carte"
                                     },
                                     "description": {
-                                      "description": "Contenu descriptif de la carte",
+                                      "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                                       "anyOf": [
                                         {
                                           "type": "object",
@@ -8844,7 +8844,7 @@
                                             "root"
                                           ],
                                           "additionalProperties": {},
-                                          "description": "Payload Lexical editor state, not Markdown."
+                                          "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                                         },
                                         {
                                           "type": "null"
@@ -8976,7 +8976,7 @@
                             "maxLength": 180
                           },
                           "sidebarText": {
-                            "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun",
+                            "description": "Phrase d’introduction affichée sous le titre, dans l’en-tête commun. Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -9015,7 +9015,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 320 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -9066,7 +9066,7 @@
                                       "description": "Titre de la carte"
                                     },
                                     "description": {
-                                      "description": "Contenu descriptif de la carte",
+                                      "description": "Contenu descriptif de la carte. Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes.",
                                       "anyOf": [
                                         {
                                           "type": "object",
@@ -9105,7 +9105,7 @@
                                             "root"
                                           ],
                                           "additionalProperties": {},
-                                          "description": "Payload Lexical editor state, not Markdown."
+                                          "description": "Payload Lexical editor state, not Markdown. Maximum 260 visible characters across all text nodes."
                                         },
                                         {
                                           "type": "null"
@@ -9216,7 +9216,7 @@
                             "maxLength": 180
                           },
                           "lead": {
-                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -9255,7 +9255,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -9380,7 +9380,7 @@
                             "maxLength": 180
                           },
                           "lead": {
-                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -9419,7 +9419,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -9473,7 +9473,7 @@
                                         "root"
                                       ],
                                       "additionalProperties": {},
-                                      "description": "Texte de la citation"
+                                      "description": "Texte de la citation. Payload Lexical editor state, not Markdown. Maximum 380 visible characters across all text nodes."
                                     },
                                     "authorName": {
                                       "type": "string",
@@ -9626,7 +9626,7 @@
                             "maxLength": 180
                           },
                           "subtitle": {
-                            "description": "Phrase d’accroche sous le titre",
+                            "description": "Phrase d’accroche sous le titre. Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -9665,7 +9665,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 280 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -9697,7 +9697,7 @@
                             ]
                           },
                           "footerNote": {
-                            "description": "Texte en bas de la diapositive (optionnel)",
+                            "description": "Texte en bas de la diapositive (optionnel). Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -9736,7 +9736,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 220 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -9814,7 +9814,7 @@
                             "maxLength": 180
                           },
                           "lead": {
-                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -9853,7 +9853,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -9932,7 +9932,7 @@
                                                       "root"
                                                     ],
                                                     "additionalProperties": {},
-                                                    "description": "Payload Lexical editor state, not Markdown."
+                                                    "description": "Payload Lexical editor state, not Markdown. Maximum 420 visible characters across all text nodes."
                                                   },
                                                   {
                                                     "type": "null"
@@ -10063,7 +10063,7 @@
                             "maxLength": 180
                           },
                           "lead": {
-                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -10102,7 +10102,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -10245,7 +10245,7 @@
                             "maxLength": 180
                           },
                           "lead": {
-                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -10284,7 +10284,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -10379,7 +10379,7 @@
                             "maxLength": 180
                           },
                           "lead": {
-                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)",
+                            "description": "Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères). Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -10418,7 +10418,7 @@
                                   "root"
                                 ],
                                 "additionalProperties": {},
-                                "description": "Payload Lexical editor state, not Markdown."
+                                "description": "Payload Lexical editor state, not Markdown. Maximum 160 visible characters across all text nodes."
                               },
                               {
                                 "type": "null"
@@ -11506,7 +11506,7 @@
     "/api/media": {
       "get": {
         "operationId": "list_media",
-        "description": "Find accessible uploaded assets to reuse by ID in slide image or brand logo fields.",
+        "description": "Find accessible uploaded assets to reuse by ID in slide image or brand logo fields. The filename filter is an exact match on the stored name, not a search.",
         "x-slides-select": [
           "id",
           "alt",
@@ -11602,29 +11602,58 @@
                     "additionalProperties": false
                   },
                   "file": {
-                    "type": "object",
-                    "properties": {
-                      "filename": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 255
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "filename": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "base64": {
+                            "type": "string",
+                            "minLength": 4,
+                            "maxLength": 11184812,
+                            "description": "Base64 bytes of the attached file. Only practical for very small files."
+                          },
+                          "contentType": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "filename",
+                          "base64"
+                        ],
+                        "additionalProperties": false
                       },
-                      "base64": {
-                        "type": "string",
-                        "minLength": 4,
-                        "maxLength": 11184812,
-                        "description": "Base64 bytes of the attached file. Do not invent or fetch file URLs."
-                      },
-                      "contentType": {
-                        "type": "string",
-                        "maxLength": 128
+                      {
+                        "type": "object",
+                        "properties": {
+                          "filename": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "url": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "format": "uri",
+                            "description": "HTTPS download link issued by the chat file store for a file the user attached or you saved there. The connector fetches the bytes itself, so they never pass through the conversation. Only the file store approved by the connector operator is accepted; never invent a link or use another site."
+                          },
+                          "contentType": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "filename",
+                          "url"
+                        ],
+                        "additionalProperties": false
                       }
-                    },
-                    "required": [
-                      "filename",
-                      "base64"
-                    ],
-                    "additionalProperties": false
+                    ]
                   }
                 },
                 "required": [
@@ -11941,29 +11970,58 @@
                     "additionalProperties": false
                   },
                   "file": {
-                    "type": "object",
-                    "properties": {
-                      "filename": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 255
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "filename": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "base64": {
+                            "type": "string",
+                            "minLength": 4,
+                            "maxLength": 11184812,
+                            "description": "Base64 bytes of the attached file. Only practical for very small files."
+                          },
+                          "contentType": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "filename",
+                          "base64"
+                        ],
+                        "additionalProperties": false
                       },
-                      "base64": {
-                        "type": "string",
-                        "minLength": 4,
-                        "maxLength": 11184812,
-                        "description": "Base64 bytes of the attached file. Do not invent or fetch file URLs."
-                      },
-                      "contentType": {
-                        "type": "string",
-                        "maxLength": 128
+                      {
+                        "type": "object",
+                        "properties": {
+                          "filename": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "url": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "format": "uri",
+                            "description": "HTTPS download link issued by the chat file store for a file the user attached or you saved there. The connector fetches the bytes itself, so they never pass through the conversation. Only the file store approved by the connector operator is accepted; never invent a link or use another site."
+                          },
+                          "contentType": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "filename",
+                          "url"
+                        ],
+                        "additionalProperties": false
                       }
-                    },
-                    "required": [
-                      "filename",
-                      "base64"
-                    ],
-                    "additionalProperties": false
+                    ]
                   }
                 },
                 "required": [

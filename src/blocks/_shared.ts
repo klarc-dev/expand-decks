@@ -83,6 +83,9 @@ export const cardTitleDescFields = (limits?: {
     editor: slideRichTextEditor,
     label: 'Description',
     admin: { description: 'Contenu descriptif de la carte' },
+    custom: limits?.descriptionMaxLength
+      ? { maxVisibleLength: limits.descriptionMaxLength }
+      : undefined,
     validate: limits?.descriptionMaxLength
       ? (value: unknown) => validateSerializedTextLength(value, limits.descriptionMaxLength!)
       : undefined,

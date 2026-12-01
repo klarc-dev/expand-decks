@@ -21,7 +21,7 @@ function authenticate(request: Request) {
 function slideError(error: unknown): Response {
   if (error instanceof DeckSlidesError) {
     return Response.json(
-      { error: error.message, code: error.code },
+      { error: error.message, code: error.code, ...(error.issues && { issues: error.issues }) },
       { status: error.status, headers: noStore },
     );
   }

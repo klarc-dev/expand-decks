@@ -22,6 +22,7 @@ export class DeckSlidesError extends Error {
     message: string,
     public status: number,
     public code: string,
+    public issues?: { path: string; message: string }[],
   ) {
     super(message);
   }
@@ -167,7 +168,12 @@ function applyMutation(slides: Slide[], command: Mutation) {
 
 function mapPayloadError(error: unknown): unknown {
   if (error instanceof ValidationError) {
-    return new DeckSlidesError(error.message, 422, 'invalid_slide');
+    // Payload's summary only names the fields. The per-field reason (a visible
+    // length limit, a missing required value) is what lets the caller correct it.
+    const issues = (error.data?.errors ?? [])
+      .slice(0, 20)
+      .map(({ path, message }) => ({ path: String(path), message: String(message).slice(0, 300) }));
+    return new DeckSlidesError(error.message, 422, 'invalid_slide', issues);
   }
   if (error instanceof APIError && error.status === 403) {
     return new DeckSlidesError('Modification refusée.', 403, 'forbidden');

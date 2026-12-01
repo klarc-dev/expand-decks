@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_SPECS } from '@/blocks/spec';
+import { SLIDE_LIMITS } from '@/blocks/spec/limits';
 import { generateAuthoringContract } from '../../../scripts/generate-authoring-contract';
 import { authoringOperations } from '../../../scripts/slides-authoring';
 import { slideInputSchema, slidePatchSchema } from '../slideSchema';
@@ -43,6 +44,28 @@ describe('generated Slides authoring contract', () => {
     for (const body of [{ slides: [] }, { organisation: 2 }, { lastBuildStatus: 'success' }]) {
       expect(update?.safeParse(body).success).toBe(false);
     }
+  });
+
+  it('advertises the visible-length budget of every limited rich text field', () => {
+    const contract = JSON.stringify(generateAuthoringContract());
+    expect(contract).toContain(
+      `Maximum ${SLIDE_LIMITS.statement.body.max} visible characters across all text nodes.`,
+    );
+    expect(contract).toContain(
+      `Maximum ${SLIDE_LIMITS.twoCols.cardDescription.max} visible characters across all text nodes.`,
+    );
+  });
+
+  it('accepts upload bytes or a file-store link, never both', () => {
+    const upload = authoringOperations.find(({ id }) => id === 'upload_media')?.body;
+    const file = { filename: 'figure.png' };
+    const body = (extra: object) => ({ _payload: {}, file: { ...file, ...extra } });
+    expect(upload?.safeParse(body({ base64: 'AAAA' })).success).toBe(true);
+    expect(upload?.safeParse(body({ url: 'https://files.example/figure.png' })).success).toBe(true);
+    expect(upload?.safeParse(body({})).success).toBe(false);
+    expect(
+      upload?.safeParse(body({ base64: 'AAAA', url: 'https://files.example/figure.png' })).success,
+    ).toBe(false);
   });
 
   it('fails on duplicate operations and unresolved path parameters', () => {

@@ -8,6 +8,11 @@ These tools are available only if a personal authenticated Slides connector has 
 - For deletion, send the confirmation link to the human. Never attempt to perform browser confirmation on their behalf.
 - Request permission before any costly draft, rebuild, visibility-affecting change or other write. Reconcile uncertain writes with list/read/status tools before considering a retry.
 - If the connector is unavailable, preserve the local authoring workflow rather than inventing tools, credentials or public links.
+- The connector is already signed in to Slides. Never ask the human to log in, open a browser or switch device so that you can write; a browser session is only needed for them to open exports and confirm deletions.
+- Every text field has a visible-length limit, stated in its schema description and in the [schema reference](schema.md). Check it before writing. A page that exceeds it needs a layout with more room (`table` for tabular content, `cardGrid` or `twoCols` for parallel items) or a second slide, not a retry.
+- To reproduce an existing document, keep one source page per slide in the original order and copy the wording, figures and references unchanged. Only the layout changes. Do not summarise, merge, reorder or move pages to an appendix unless asked.
+- To bring a file into Slides, pass `file.url` with the download link the chat file store gives for that file (`lh file view <id> --json`; for a file on the device, `lh file upload <path>` first). Do not paste base64 for anything larger than a few kilobytes.
+- An HTTP 502, 503 or 504 means Slides is restarting, not that the request is wrong. Read the current state, wait a minute and send the same request again.
 
 | Tool | Effect | Use |
 | --- | --- | --- |
@@ -17,7 +22,7 @@ These tools are available only if a personal authenticated Slides connector has 
 | `update_deck` | Action | Change settings on an existing deck. To edit slides, use the slide commands instead. Does not change organisation or build metadata. |
 | `request_deck_deletion` | Action | Prepare deletion of one deck if the role allows it. Give the link to the human to confirm or cancel in their own authenticated Slides browser session. |
 | `get_deck_slides` | Read | List slides in an accessible deck or read one by its stable slide ID. Keep the revision for subsequent edits. |
-| `manage_deck_slides` | Action | Insert, patch, move, or prepare deletion of a single slide. First read its current revision with get_deck_slides. Only the human can confirm deletion in Slides. |
+| `manage_deck_slides` | Action | Insert, patch, move, or prepare deletion of a single slide. First read its current revision with get_deck_slides. A refusal names the field and the limit it exceeded: shorten or split that field, then send again. Only the human can confirm deletion in Slides. |
 | `get_deck_outputs` | Read | Check the latest native build, failure reason, and current protected artifact links. Open links in a browser with a Slides session. |
 | `rebuild_deck` | Action | Queue a native regeneration for an existing deck. Use get_deck_outputs to observe completion. |
 | `get_deck_variables` | Read | List the authorised variables and examples available to the deck. |
@@ -31,7 +36,7 @@ These tools are available only if a personal authenticated Slides connector has 
 | `list_fonts` | Read | Discover Google and bundled font families supported by Slides. |
 | `list_brands` | Read | List accessible organisations and their deck brand settings. |
 | `update_brand` | Action | Update branding for an authorised organisation. This affects decks that use the brand; obtain approval first. |
-| `list_media` | Read | Find accessible uploaded assets to reuse by ID in slide image or brand logo fields. |
+| `list_media` | Read | Find accessible uploaded assets to reuse by ID in slide image or brand logo fields. The filename filter is an exact match on the stored name, not a search. |
 | `upload_media` | Action | Upload existing image or PDF bytes as a Slides media asset. Ordinary uploads are readable to other authenticated Slides users; use only content approved for this visibility. |
 | `list_knowledge_bases` | Read | List organisation-scoped knowledge bases and their readiness for grounding. |
 | `get_knowledge_base` | Read | Read a knowledge base and current readiness. |

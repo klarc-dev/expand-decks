@@ -40,6 +40,24 @@ function boundedNumber({ min, max }: { min?: number; max?: number }) {
   return schema;
 }
 
+/**
+ * Rich text has no native maxLength: the block spec enforces a visible-text
+ * budget in a validator. Advertise it, or writers only learn it from a refusal.
+ */
+function richTextSchema(custom: Record<string, unknown> | undefined) {
+  const max = custom?.maxVisibleLength;
+  const budget =
+    typeof max === 'number' ? ` Maximum ${max} visible characters across all text nodes.` : '';
+  return z
+    .looseObject({
+      root: z.looseObject({
+        type: z.literal('root'),
+        children: z.array(z.looseObject({ type: z.string() })),
+      }),
+    })
+    .describe(`Payload Lexical editor state, not Markdown.${budget}`);
+}
+
 function fieldSchema(field: Field): z.ZodType {
   switch (field.type) {
     case 'text':
@@ -66,14 +84,7 @@ function fieldSchema(field: Field): z.ZodType {
       }
       return recordIdSchema;
     case 'richText':
-      return z
-        .looseObject({
-          root: z.looseObject({
-            type: z.literal('root'),
-            children: z.array(z.looseObject({ type: z.string() })),
-          }),
-        })
-        .describe('Payload Lexical editor state, not Markdown.');
+      return richTextSchema(field.custom);
     case 'array':
       return boundedArray(
         z.strictObject({
@@ -112,7 +123,10 @@ function writableFieldSchema(field: Field, partial: boolean) {
   if (!('required' in field && field.required)) schema = schema.nullish();
   else if (partial || 'defaultValue' in field) schema = schema.optional();
   const label = field.admin && 'description' in field.admin && field.admin.description;
-  return typeof label === 'string' ? schema.describe(label) : schema;
+  if (typeof label !== 'string') return schema;
+  // Keep the transport note (format, visible-length budget) next to the admin guidance.
+  const note = field.type === 'richText' ? fieldSchema(field).description : undefined;
+  return schema.describe(note ? `${label}. ${note}` : label);
 }
 
 /** Project writable transport fields only. Payload still owns access, hooks and semantic validation. */

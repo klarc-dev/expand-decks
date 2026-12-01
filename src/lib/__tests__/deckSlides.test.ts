@@ -1,4 +1,4 @@
-import type { Payload, TypedUser } from 'payload';
+import { type Payload, type TypedUser, ValidationError } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 import type { Presentation } from '@/payload-types';
 import { executeDeckSlidesCommand, inspectSlideDeletion, readDeckSlides } from '../deckSlides';
@@ -224,6 +224,35 @@ describe('stable slide operations', () => {
     ).rejects.toMatchObject({ code: 'invalid_row_id' });
     expect(api.update).not.toHaveBeenCalled();
     expect(foreign.update).not.toHaveBeenCalled();
+  });
+
+  it('returns the field and reason of a native validation refusal', async () => {
+    const api = setup();
+    const reason = 'Le contenu est limité à 560 caractères visibles (1383 actuellement).';
+    api.update.mockRejectedValueOnce(
+      new ValidationError({
+        collection: 'presentations',
+        errors: [{ label: 'Pages > Corps', path: 'slides.1.body', message: reason }],
+      }),
+    );
+    await expect(
+      executeDeckSlidesCommand({
+        payload: api.payload,
+        user: author,
+        command: parseMutation({
+          action: 'insert',
+          deckId,
+          index: 1,
+          expectedRevision: api.revision(),
+          slide: { blockType: 'statement', title: 'Too long' },
+        }),
+      }),
+    ).rejects.toMatchObject({
+      status: 422,
+      code: 'invalid_slide',
+      issues: [{ path: 'slides.1.body', message: reason }],
+    });
+    expect(api.db.rollbackTransaction).toHaveBeenCalledWith('tx');
   });
 
   it('joins the browser approval transaction and cannot replay a completed deletion', async () => {

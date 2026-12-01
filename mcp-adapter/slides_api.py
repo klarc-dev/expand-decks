@@ -20,6 +20,12 @@ MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_REQUEST_BYTES = 12 * 1024 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 MAX_AUTH_BYTES = 128 * 1024
+MAX_REFUSAL_BYTES = 64 * 1024
+# Refusals that describe the caller's own input or a stale precondition. Their
+# reason is safe to return and is what lets the caller correct the request.
+REFUSAL_STATUSES = {400, 409, 413, 422, 423}
+RESTART_STATUSES = {502, 503, 504}
+REFUSAL_CODE = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
 MAX_UPLOAD_ENCODED = 4 * ((MAX_UPLOAD_BYTES + 2) // 3)
 AUTH_COOLDOWN_SECONDS = 15
 REFRESH_WINDOW_SECONDS = 60
@@ -54,8 +60,9 @@ class Session:
 
 
 class SlidesAPI:
-    def __init__(self, origin: str, email: str, password: str, *, transport=None):
+    def __init__(self, origin: str, email: str, password: str, *, transport=None, upload_origins=()):
         self.origin = validate_origin(origin)
+        self.upload_origins = frozenset(validate_origin(value) for value in upload_origins)
         self.email = email
         self.password = password
         self.client = httpx.AsyncClient(
@@ -80,6 +87,8 @@ class SlidesAPI:
             headers["Authorization"] = f"JWT {token}"
         async with self.client.stream(method, self.origin + path, headers=headers, **kwargs) as response:
             status = response.status_code
+            if status in REFUSAL_STATUSES:
+                return status, await _read_refusal(response)
             if status == 204 or not 200 <= status < 300:
                 return status, None
             if (response.headers.get("Content-Encoding", "identity").lower() != "identity" or
@@ -118,6 +127,43 @@ class SlidesAPI:
             self.next_login = 0.0
             return self.session.token
 
+    async def resolve_upload(self, body):
+        """Replace an approved file-store link by the bytes it serves."""
+        file = body.get("file") if isinstance(body, dict) else None
+        if not isinstance(file, dict) or "url" not in file:
+            return body
+        url = file["url"]
+        if "base64" in file or not isinstance(url, str) or len(url) > 4096:
+            raise ToolError("Invalid Slides upload file")
+        try:
+            origin = validate_origin("https://" + urlsplit(url).netloc) if urlsplit(url).scheme == "https" else None
+        except ValueError:
+            origin = None
+        if origin is None or origin not in self.upload_origins:
+            raise ToolError("Upload links are only accepted from the file store approved for this connector"
+                            if self.upload_origins else "This connector does not accept upload links")
+        contents = bytearray()
+        try:
+            # No Slides credentials, cookies or redirects: the link is the only authority.
+            async with asyncio.timeout(REQUEST_DEADLINE_SECONDS), self.slots, \
+                    self.client.stream("GET", url, headers={"Accept": "*/*"}) as response:
+                if response.status_code != 200:
+                    raise ToolError(f"The file store refused the upload link (HTTP {response.status_code}). "
+                                    "Request a fresh link for the file")
+                if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+                    raise ToolError("The file store returned an unexpected response format")
+                async for chunk in response.aiter_bytes():
+                    if len(contents) + len(chunk) > MAX_UPLOAD_BYTES:
+                        raise ToolError("Slides upload exceeds 8 MiB")
+                    contents.extend(chunk)
+        except (httpx.RequestError, TimeoutError):
+            raise ToolError("The upload link could not be read. Nothing was uploaded") from None
+        if not contents:
+            raise ToolError("The upload link returned an empty file")
+        resolved = {key: value for key, value in file.items() if key != "url"}
+        resolved["base64"] = base64.b64encode(contents).decode()
+        return {**body, "file": resolved}
+
     async def call(self, operation: Operation, arguments: dict[str, Any]) -> dict[str, Any]:
         if not operation.validator.is_valid(arguments):
             raise ToolError("Invalid tool arguments. Check the tool input schema")
@@ -136,7 +182,7 @@ class SlidesAPI:
         options = {"params": query}
         if "body" in arguments:
             if operation.media_type == "multipart/form-data":
-                options["files"] = multipart(arguments["body"])
+                options["files"] = multipart(await self.resolve_upload(arguments["body"]))
             else:
                 options["content"] = bounded_json(arguments["body"])
                 options["headers"] = {"Content-Type": "application/json"}
@@ -154,15 +200,65 @@ class SlidesAPI:
                                 self.session = None
                 if not 200 <= status < 300:
                     message = f"Slides rejected the request (HTTP {status})"
+                    if status in RESTART_STATUSES:
+                        message += ". Slides is restarting or unavailable; nothing in the request is known to be wrong"
                     if operation.write:
                         message += ". The adapter did not retry the operation"
-                    raise ToolError(message)
+                        if status in RESTART_STATUSES:
+                            message += ": read the current state, then send the same request again in a minute"
+                    raise ToolError(message + refusal_reason(body))
                 return project(operation, body, self.origin)
         except (httpx.RequestError, TimeoutError):
             message = "Slides request failed or timed out"
             if operation.write:
                 message += ". Check the current Slides state before trying again"
             raise ToolError(message) from None
+
+
+async def _read_refusal(response):
+    if (response.headers.get("Content-Encoding", "identity").lower() != "identity" or
+            response.headers.get("Content-Type", "").partition(";")[0].strip().lower() != "application/json"):
+        return None
+    body = bytearray()
+    async for chunk in response.aiter_bytes():
+        if len(body) + len(chunk) > MAX_REFUSAL_BYTES:
+            return None
+        body.extend(chunk)
+    try:
+        return json.loads(body, parse_constant=_invalid_json_constant)
+    except (ValueError, RecursionError):
+        return None
+
+
+def _plain(value, limit):
+    if not isinstance(value, str):
+        return None
+    text = " ".join("".join(char if char.isprintable() else " " for char in value).split())
+    return text[:limit] or None
+
+
+def refusal_reason(body):
+    """Bounded, allowlisted reason from a Slides or native Payload refusal body."""
+    if not isinstance(body, dict):
+        return ""
+    summary, code, issues = _plain(body.get("error"), 300), body.get("code"), body.get("issues")
+    native = body.get("errors")
+    if isinstance(native, list) and native and isinstance(native[0], dict):
+        summary = summary or _plain(native[0].get("message"), 300)
+        data = native[0].get("data")
+        issues = data.get("errors") if isinstance(data, dict) else issues
+    parts = [summary] if summary else []
+    if isinstance(code, str) and REFUSAL_CODE.fullmatch(code):
+        parts.append(f"code: {code}")
+    for issue in issues[:12] if isinstance(issues, list) else []:
+        if not isinstance(issue, dict):
+            continue
+        path = issue.get("path")
+        path = ".".join(str(part) for part in path[:12]) if isinstance(path, list) else path
+        path, reason = _plain(path, 160), _plain(issue.get("message"), 300)
+        if reason:
+            parts.append(f"{path}: {reason}" if path else reason)
+    return " — " + " | ".join(parts) if parts else ""
 
 
 def _invalid_json_constant(value):

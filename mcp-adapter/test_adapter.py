@@ -18,8 +18,9 @@ SECRET = "personal-token-" + "a" * 32
 HEADERS = {"Authorization": f"Bearer {SECRET}", "Accept": "application/json, text/event-stream"}
 
 
-def client(handler, **kwargs):
-    api = SlidesAPI(ORIGIN, "author@example.test", "payload-password", transport=httpx.MockTransport(handler))
+def client(handler, upload_origins=(), **kwargs):
+    api = SlidesAPI(ORIGIN, "author@example.test", "payload-password", transport=httpx.MockTransport(handler),
+                    upload_origins=upload_origins)
     return TestClient(create_app(SPEC, api, ingress_token=SECRET, **kwargs), base_url="https://localhost")
 
 
@@ -75,8 +76,9 @@ def test_http_ingress_and_generated_catalog():
         slide = tools["manage_deck_slides"]["inputSchema"]["properties"]["body"]
         assert any("oneOf" in branch["properties"].get("slide", {}) for branch in slide["oneOf"])
         file = tools["upload_media"]["inputSchema"]["properties"]["body"]["properties"]["file"]
-        assert file["properties"]["base64"]["type"] == "string"
-        assert "base64" in file["required"]
+        assert sorted(key for branch in file["anyOf"] for key in branch["required"]) == [
+            "base64", "filename", "filename", "url"]
+        assert all(branch["additionalProperties"] is False for branch in file["anyOf"])
 
 
 def test_get_reauth_uses_fixed_origin_and_native_projection():
@@ -145,6 +147,34 @@ def test_mutation_never_replayed_after_dispatch(status):
     assert len(calls) == 2
 
 
+def test_refusal_reason_is_returned_and_restart_is_named():
+    replies = iter([
+        httpx.Response(422, json={"error": "The following field is invalid: Corps", "code": "invalid_slide",
+                                  "stack": "do not echo upstream secrets",
+                                  "issues": [{"path": "slides.1.body", "secret": "do not echo upstream secrets",
+                                              "message": "Le contenu est limit\u00e9 \u00e0 560 caract\u00e8res visibles (1383 actuellement)."}]}),
+        httpx.Response(400, json={"errors": [{"message": "The following field is invalid: Titre", "data": {
+            "errors": [{"path": "title", "message": "This field is required."}]}}]}),
+        httpx.Response(400, json={"code": "invalid_request", "error": "Requ\u00eate invalide.", "issues": [
+            {"path": ["slide", "title"], "message": "Too big"}]}),
+        httpx.Response(422, text="<html>do not echo upstream secrets</html>"),
+        httpx.Response(503, json={"error": "do not echo upstream secrets"}),
+    ])
+
+    def handler(req):
+        return login(1) if req.url.path == "/api/users/login" else next(replies)
+
+    with client(handler, enable_writes=True) as app:
+        results = [str(invoke(app, "update_deck", id=12, body={"title": "One"})) for _ in range(5)]
+    assert all("upstream secrets" not in result and "isError': True" in result for result in results)
+    assert "code: invalid_slide" in results[0] and "slides.1.body: Le contenu est limit" in results[0]
+    assert "560" in results[0] and "1383" in results[0]
+    assert "title: This field is required." in results[1]
+    assert "slide.title: Too big" in results[2] and "code: invalid_request" in results[2]
+    assert results[3].count("HTTP 422") and " — " not in results[3]
+    assert "restarting or unavailable" in results[4] and "send the same request again" in results[4]
+
+
 def test_read_only_post_never_replayed():
     calls = []
 
@@ -198,6 +228,42 @@ def test_valid_nested_mutation_and_multipart_upload():
             "filename": "sample.txt", "base64": base64.b64encode(b"\x00abc").decode(),
         }})
         assert result["structuredContent"] == {"doc": {"id": 3, "url": ORIGIN + "/api/media/file/sample.txt"}}
+
+
+def test_upload_link_is_fetched_only_from_the_approved_file_store():
+    store, calls = "https://files.test", []
+
+    def handler(req):
+        calls.append(str(req.url))
+        if req.url.path == "/api/users/login":
+            return login(1)
+        if req.url.host == "files.test":
+            assert "authorization" not in req.headers and "cookie" not in req.headers
+            if req.url.path == "/moved":
+                return httpx.Response(302, headers={"location": ORIGIN + "/api/users/me"})
+            return httpx.Response(200, content=b"" if req.url.path == "/empty" else b"\x89PNG-bytes")
+        assert req.url.path == "/api/media" and b"\x89PNG-bytes" in req.read()
+        assert b'filename="figure.png"' in req.content and b"image/png" in req.content
+        return httpx.Response(201, json={"doc": {"id": 9, "filename": "figure.png"}})
+
+    def upload(app, url, **extra):
+        return invoke(app, "upload_media", body={"_payload": {"alt": "Figure"}, "file": {
+            "filename": "figure.png", "contentType": "image/png", "url": url, **extra}})
+
+    with client(handler, upload_origins=[store], enable_writes=True) as app:
+        assert upload(app, store + "/lobe/figure.png?X-Amz-Signature=abc")["structuredContent"] == {
+            "doc": {"id": 9, "filename": "figure.png"}}
+        sent = len(calls)
+        for url in (ORIGIN + "/api/users/me", "http://files.test/a.png", "https://files.test.evil.test/a.png",
+                    "https://user:pw@files.test/a.png", "https://169.254.169.254/latest", "file:///etc/passwd"):
+            assert "approved for this connector" in str(upload(app, url))
+        assert upload(app, store + "/a.png", base64="AAAA")["isError"]
+        assert len(calls) == sent
+        assert "HTTP 302" in str(upload(app, store + "/moved"))
+        assert "empty file" in str(upload(app, store + "/empty"))
+        assert not any("/api/users/me" in call for call in calls)
+    with client(unexpected, enable_writes=True) as app:
+        assert "does not accept upload links" in str(upload(app, store + "/lobe/figure.png"))
 
 
 def test_reply_bounds_redirects_and_ingress_body_limit(monkeypatch):

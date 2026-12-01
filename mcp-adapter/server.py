@@ -147,6 +147,7 @@ def app_factory():
     writes = os.getenv("SLIDES_ENABLE_WRITES", "0")
     if writes not in {"0", "1"}:
         raise ValueError("SLIDES_ENABLE_WRITES must be 0 or 1")
-    api = SlidesAPI(os.environ["SLIDES_API_URL"], os.environ["SLIDES_EMAIL"], secret_file("SLIDES_PASSWORD_FILE"))
+    api = SlidesAPI(os.environ["SLIDES_API_URL"], os.environ["SLIDES_EMAIL"], secret_file("SLIDES_PASSWORD_FILE"),
+                    upload_origins=os.getenv("SLIDES_UPLOAD_SOURCE_ORIGINS", "").split())
     return create_app(spec, api, ingress_token=secret_file("SLIDES_MCP_TOKEN_FILE"),
                       enable_writes=writes == "1", allowed_host=os.getenv("SLIDES_MCP_ALLOWED_HOST"))

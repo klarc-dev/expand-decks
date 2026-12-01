@@ -89,6 +89,7 @@ function emitRawField(field: FieldSpec): Field {
   if (payload.type === 'richText') {
     result.editor = slideRichTextEditor;
     if (payload.maxLength !== undefined) {
+      result.custom = { maxVisibleLength: payload.maxLength };
       const nativeValidate = payload.validate;
       result.validate = async (value: unknown, options: unknown) => {
         if (typeof nativeValidate === 'function') {

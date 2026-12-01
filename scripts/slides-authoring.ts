@@ -18,15 +18,29 @@ import { slideLayoutCommandSchema } from '../src/lib/slideLayoutContract';
 import { slidePreviewRequestSchema } from '../src/lib/slidePreviewContract';
 import { slideRevisionSchema } from '../src/lib/slideRevisionContract';
 
-const fileSchema = z.strictObject({
-  filename: z.string().min(1).max(255),
-  base64: z
-    .string()
-    .min(4)
-    .max(11_184_812)
-    .describe('Base64 bytes of the attached file. Do not invent or fetch file URLs.'),
-  contentType: z.string().max(128).optional(),
-});
+const fileName = { filename: z.string().min(1).max(255) };
+const fileType = { contentType: z.string().max(128).optional() };
+const fileSchema = z.union([
+  z.strictObject({
+    ...fileName,
+    base64: z
+      .string()
+      .min(4)
+      .max(11_184_812)
+      .describe('Base64 bytes of the attached file. Only practical for very small files.'),
+    ...fileType,
+  }),
+  z.strictObject({
+    ...fileName,
+    url: z
+      .url()
+      .max(4096)
+      .describe(
+        'HTTPS download link issued by the chat file store for a file the user attached or you saved there. The connector fetches the bytes itself, so they never pass through the conversation. Only the file store approved by the connector operator is accepted; never invent a link or use another site.',
+      ),
+    ...fileType,
+  }),
+]);
 
 const deckFields = [
   'title',
@@ -232,7 +246,7 @@ export const authoringOperations: readonly AuthoringOperation[] = [
       'expiresAt',
     ],
     description:
-      'Insert, patch, move, or prepare deletion of a single slide. First read its current revision with get_deck_slides. Only the human can confirm deletion in Slides.',
+      'Insert, patch, move, or prepare deletion of a single slide. First read its current revision with get_deck_slides. A refusal names the field and the limit it exceeded: shorten or split that field, then send again. Only the human can confirm deletion in Slides.',
   },
   {
     id: 'get_deck_outputs',
@@ -386,7 +400,7 @@ export const authoringOperations: readonly AuthoringOperation[] = [
     select: mediaSelect,
     parameters: [...list, exactFilter('filename', z.string().max(255))],
     description:
-      'Find accessible uploaded assets to reuse by ID in slide image or brand logo fields.',
+      'Find accessible uploaded assets to reuse by ID in slide image or brand logo fields. The filename filter is an exact match on the stored name, not a search.',
   },
   {
     id: 'upload_media',
