@@ -1201,6 +1201,13 @@
                                 }
                               ]
                             },
+                            "reveal": {
+                              "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
                             "blockType": {
                               "type": "string",
                               "const": "cardGrid"
@@ -2043,6 +2050,13 @@
                                 {
                                   "type": "null"
                                 }
+                              ]
+                            },
+                            "reveal": {
+                              "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                              "type": [
+                                "boolean",
+                                "null"
                               ]
                             },
                             "blockType": {
@@ -4057,6 +4071,13 @@
                                   }
                                 ]
                               },
+                              "reveal": {
+                                "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
                               "blockType": {
                                 "type": "string",
                                 "const": "cardGrid"
@@ -4899,6 +4920,13 @@
                                   {
                                     "type": "null"
                                   }
+                                ]
+                              },
+                              "reveal": {
+                                "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                                "type": [
+                                  "boolean",
+                                  "null"
                                 ]
                               },
                               "blockType": {
@@ -6500,6 +6528,13 @@
                                   }
                                 ]
                               },
+                              "reveal": {
+                                "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
                               "blockType": {
                                 "type": "string",
                                 "const": "cardGrid"
@@ -7338,6 +7373,13 @@
                                   {
                                     "type": "null"
                                   }
+                                ]
+                              },
+                              "reveal": {
+                                "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                                "type": [
+                                  "boolean",
+                                  "null"
                                 ]
                               },
                               "blockType": {
@@ -9136,6 +9178,13 @@
                               }
                             ]
                           },
+                          "reveal": {
+                            "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
                           "blockType": {
                             "type": "string",
                             "const": "cardGrid"
@@ -9974,6 +10023,13 @@
                               {
                                 "type": "null"
                               }
+                            ]
+                          },
+                          "reveal": {
+                            "description": "En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.",
+                            "type": [
+                              "boolean",
+                              "null"
                             ]
                           },
                           "blockType": {

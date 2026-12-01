@@ -270,6 +270,8 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
 - `footnotes[].text` (text, draft + Payload)
   - Required in Payload
   - Maximum visible length: 220
+- `reveal` (checkbox, Payload only)
+  - Admin guidance: En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.
 
 ### `stats`
 - AI draftable: **yes**
@@ -426,6 +428,8 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
 - `footnotes[].text` (text, draft + Payload)
   - Required in Payload
   - Maximum visible length: 220
+- `reveal` (checkbox, Payload only)
+  - Admin guidance: En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.
 
 ### `timeline`
 - AI draftable: **yes**
