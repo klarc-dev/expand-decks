@@ -19,7 +19,12 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { optionalRender, optionalRichTextRender, sharedRenderFields } from '../../dsl';
+import {
+  optionalRender,
+  optionalRichTextRender,
+  revealRender,
+  sharedRenderFields,
+} from '../../dsl';
 import { type Equal, type Expect, type InferRender } from '../renderType';
 
 import type { CardGridBlockData } from '../../../../export/blocks/cardGrid';
@@ -162,6 +167,7 @@ const cardGridRenderSchema = z.object({
     .nullable()
     .optional(),
   ...sharedRenderFields(true),
+  reveal: revealRender(),
 });
 
 type DerivedCardGrid = InferRender<typeof cardGridRenderSchema>;

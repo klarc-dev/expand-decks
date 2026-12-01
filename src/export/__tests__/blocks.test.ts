@@ -528,6 +528,16 @@ describe('renderTwoCols()', () => {
 describe('renderCardGrid()', () => {
   const oneCard = [{ title: 'A', description: lexical('Desc') }];
 
+  it('marks each card with the native click directive only when reveal is on', () => {
+    const cards = [{ title: 'A' }, { title: 'B' }, { title: 'C' }];
+    const base = { blockType: 'cardGrid' as const, title: 'Grid', cards };
+    expect(
+      renderCardGrid({ ...base, reveal: true }).match(/<div v-click class="k-card/g),
+    ).toHaveLength(3);
+    expect(renderCardGrid(base)).not.toContain('v-click');
+    expect(renderCardGrid({ ...base, reveal: false })).not.toContain('v-click');
+  });
+
   it('treats the requested column count as a maximum for sparse grids', () => {
     const result = renderCardGrid({
       blockType: 'cardGrid',
@@ -1165,6 +1175,22 @@ describe('renderMermaid()', () => {
 });
 
 describe('renderTable() — fixed-canvas fitting', () => {
+  it('marks each body row with the native click directive only when reveal is on', () => {
+    const base = {
+      blockType: 'table' as const,
+      title: 'Ref',
+      columns: [{ header: 'A' }, { header: 'B' }],
+      rows: [
+        { cells: [{ value: lexical('x') }, { value: lexical('y') }] },
+        { cells: [{ value: lexical('z') }, { value: lexical('w') }] },
+      ],
+    };
+    const revealed = renderTable({ ...base, reveal: true });
+    expect(revealed.match(/<tr v-click>/g)).toHaveLength(2);
+    expect(revealed).toContain('<thead>\n<tr><th>');
+    expect(renderTable(base)).not.toContain('v-click');
+  });
+
   it('marks dense tables for fixed-canvas fitting', () => {
     const result = renderTable({
       blockType: 'table',

@@ -11,7 +11,7 @@ export function renderCardGrid(block: CardGridBlockData, ctx?: RenderCtx): strin
   const renderedCards = cardList.map((item) => {
     const body = richTextToHTML(item.description);
     return {
-      html: card({ number: item.number, title: item.title, body }),
+      html: card({ number: item.number, title: item.title, body, reveal: block.reveal }),
       pressure: item.title.length + visibleText(body).length,
     };
   });

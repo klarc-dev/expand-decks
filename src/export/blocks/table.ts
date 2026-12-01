@@ -2,7 +2,15 @@ import type { TableBlockData } from '../../blocks/spec/table';
 import { K } from '../classNames';
 import { densityClass, densityFromScore, totalVisibleText, visibleText } from '../density';
 import { richTextToHTML } from '../richtext';
-import { contentFrame, md, slideHeader, surfaceClass, wrapSlide, type RenderCtx } from '../utils';
+import {
+  contentFrame,
+  md,
+  revealAttr,
+  slideHeader,
+  surfaceClass,
+  wrapSlide,
+  type RenderCtx,
+} from '../utils';
 
 export type { TableBlockData };
 
@@ -83,7 +91,7 @@ export function renderTable(block: TableBlockData, ctx?: RenderCtx): string {
   // can live in any column without a hardcoded index.
   const body = renderedRows
     .map((row) => {
-      return `<tr>${row
+      return `<tr${revealAttr(block.reveal)}>${row
         .map((cell, columnIndex) => {
           const kind = isMatrix ? statusKind(cell) : null;
           const classAttr = kind ? ' class="k-table-cell--status"' : '';

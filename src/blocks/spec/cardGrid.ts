@@ -16,6 +16,7 @@ import {
   optionalLimitedRichTextRender,
   optionalRender,
   rawField,
+  revealRender,
   sharedRenderFields,
   titleFieldSpec,
 } from './dsl';
@@ -46,6 +47,7 @@ export const cardGridSpec = block({
   blockType: 'cardGrid',
   aiDraftable: true,
   footnotes: true,
+  reveal: true,
   labels: { singular: 'Grille de cartes', plural: 'Grilles de cartes' },
   imageURL: '/block-previews/cardGrid.svg',
   fields: [
@@ -123,6 +125,7 @@ const cardGridRenderSchema = z.object({
   columns,
   cards,
   ...sharedRenderFields(true),
+  reveal: revealRender(),
 });
 
 export type CardGridBlockData = InferRender<typeof cardGridRenderSchema>;

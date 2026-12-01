@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
 
 import { cardGridSpec } from '../../cardGrid';
+import { aiSchemaOf } from '../../dsl';
 import { statementSpec } from '../../statement';
 import { SLIDE_LIMITS } from '../../limits';
 import { emitPayloadBlock } from '../emitPayloadBlock';
@@ -12,6 +14,16 @@ function field(blockType: typeof statementSpec | typeof cardGridSpec, name: stri
 }
 
 describe('emitPayloadBlock', () => {
+  it('offers the shared reveal checkbox only on blocks that opt in, and never to the AI', () => {
+    expect(field(cardGridSpec, 'reveal')).toMatchObject({
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Révéler au clic',
+    });
+    expect(field(statementSpec, 'reveal')).toBeUndefined();
+    expect(Object.keys((aiSchemaOf(cardGridSpec) as z.ZodObject).shape)).not.toContain('reveal');
+  });
+
   it('projects common and rich-text limits for statement fields', () => {
     expect(field(statementSpec, 'eyebrow')).toMatchObject({
       maxLength: SLIDE_LIMITS.common.eyebrow.max,

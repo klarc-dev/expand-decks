@@ -135,7 +135,8 @@ export type PayloadRawType =
   | 'array'
   | 'richText'
   | 'relationship'
-  | 'number';
+  | 'number'
+  | 'checkbox';
 
 /** A single `{ label, value }` option for a Payload `select` field. */
 export interface PayloadOption {
@@ -370,6 +371,8 @@ export interface BlockSpec {
   fields: FieldSpec[];
   /** Include the shared Sources / Notes field in every projection. */
   footnotes?: boolean;
+  /** Offer the shared step-by-step reveal toggle; the renderer marks each item. */
+  reveal?: boolean;
   /** Optional cross-field refinement over the AI object projected from fields. */
   aiRefine?: (schema: z.ZodObject) => z.ZodType;
   /** Optional render-only cross-field refinement. */
@@ -441,16 +444,28 @@ const FOOTNOTES_FIELD = rawField('footnotes', footnotesRender(), footnotesAi(), 
   ],
 });
 
+/** Render Zod of the shared reveal toggle, for per-spec render-schema literals. */
+export const revealRender = () => optionalRender(z.boolean());
+
+// Presenter-only choice: `ai: false` keeps it out of drafts and prompts.
+const REVEAL_FIELD = rawField('reveal', revealRender(), false, {
+  type: 'checkbox',
+  label: 'Révéler au clic',
+  defaultValue: false,
+  description:
+    'En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.',
+});
+
 /** Ordered fields for all projections, with shared fields before preview. */
 export function fieldsOf(spec: BlockSpec): FieldSpec[] {
-  if (!spec.footnotes) return spec.fields;
-  const previewIndex = spec.fields.findIndex((field) => field.factory === 'preview');
-  if (previewIndex < 0) return [...spec.fields, FOOTNOTES_FIELD];
-  return [
-    ...spec.fields.slice(0, previewIndex),
-    FOOTNOTES_FIELD,
-    ...spec.fields.slice(previewIndex),
+  const shared = [
+    ...(spec.footnotes ? [FOOTNOTES_FIELD] : []),
+    ...(spec.reveal ? [REVEAL_FIELD] : []),
   ];
+  if (!shared.length) return spec.fields;
+  const previewIndex = spec.fields.findIndex((field) => field.factory === 'preview');
+  if (previewIndex < 0) return [...spec.fields, ...shared];
+  return [...spec.fields.slice(0, previewIndex), ...shared, ...spec.fields.slice(previewIndex)];
 }
 
 /** Precise shared render shape for per-spec render-schema literals. */

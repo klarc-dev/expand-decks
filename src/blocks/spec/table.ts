@@ -18,6 +18,7 @@ import {
   optionalLimitedRender,
   optionalRender,
   rawField,
+  revealRender,
   sharedRenderFields,
   titleFieldSpec,
 } from './dsl';
@@ -78,6 +79,7 @@ export const tableSpec = block({
   blockType: 'table',
   aiDraftable: true,
   footnotes: true,
+  reveal: true,
   aiRefine: refineTableAi,
   renderRefine: refineTableRender,
   labels: { singular: 'Tableau', plural: 'Tableaux' },
@@ -178,6 +180,7 @@ const tableRenderSchema = z.object({
   columns,
   rows,
   ...sharedRenderFields(true),
+  reveal: revealRender(),
 });
 
 export type TableBlockData = InferRender<typeof tableRenderSchema>;

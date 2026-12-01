@@ -361,17 +361,27 @@ export function slideHeader(opts: {
 </header>`;
 }
 
+/**
+ * Slidev's native click-reveal directive for one repeated item. The SPA shows
+ * the item on the next click; the print route renders every click, so the PDF
+ * is unchanged. Inert in the admin preview, which has no Vue runtime.
+ */
+export function revealAttr(reveal?: boolean | null): string {
+  return reveal ? ' v-click' : '';
+}
+
 /** One card box: optional number badge, title, optional rich-body slot. */
 export function card(opts: {
   number?: string | null;
   title: string;
   body?: string; // already-converted HTML (richTextToHTML output), or ''
+  reveal?: boolean | null;
 }): string {
   const num = opts.number ? `\n  <span class="${K.num}">${escape(opts.number)}</span>` : '';
   const h3 = `<h3>${md(opts.title)}</h3>`;
   const body = opts.body ? `\n  <div>${opts.body}</div>` : '';
   const classes = [K.card, opts.number ? K.cardNumbered : ''].filter(Boolean).join(' ');
-  return `<div class="${classes}">${num}\n  ${h3}${body}\n</div>`;
+  return `<div${revealAttr(opts.reveal)} class="${classes}">${num}\n  ${h3}${body}\n</div>`;
 }
 
 /** A location uses the slide's own surface; only its directions are interactive.
