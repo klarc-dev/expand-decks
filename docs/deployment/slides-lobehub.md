@@ -8,6 +8,14 @@ The pilot is a standalone Compose project at `/opt/slides-authoring-mcp` on `kla
 
 For browser setup or use, see LobeHub’s [Custom MCP guide](https://lobehub.com/docs/usage/community/custom-mcp). In the desired chat or agent, open **Tools** or **Skills** and select the installed **Slides** connector.
 
+## Benjamin's personal Klarc rollout
+
+Benjamin's personal LobeHub account has a **Slides** connector (ID `2e07fc0b-53f2-4bb4-8c7c-5cc29e8e02c9`). It was installed in LobeHub's database as a personal custom HTTP connector, not attached to a workspace or agent. The bearer is stored with LobeHub's native encrypted credential format, and the tool catalogue was populated from authenticated MCP discovery. No browser JSON import is required. Prefer LobeHub's supported per-user registration API when a scoped personal key is available.
+
+The dedicated Compose project is `/opt/slides-authoring-mcp-benjamin`, with ingress `https://slides-mcp-benjamin.klarc.eu/mcp`. Its read-only `authoring-openapi.json` mount narrows the generated contract to deck and slide authoring, builds, output links, and read-only brands and fonts. It removes both deck deletion and the slide `prepare-delete` action. Do not remove the contract mount when updating the image. Slides calls use a dedicated non-admin Klarc author account, not Benjamin's Slides login. This is not permission delegation: review or revoke the integration if Benjamin's Slides membership changes. Export links still require browser sign-in to Slides.
+
+Verified from the LobeHub container after reading back the encrypted credential: 10 live tools, successful Klarc deck listing, denial of the pilot organisation's deck, and HTTP 401 without a bearer. A chat in Benjamin's own session is still needed for end-to-end acceptance of create, edit, and export. To roll back, disable the personal LobeHub connector and stop only this Compose project. Do not delete decks or change Benjamin's account credentials.
+
 ## Build and configure
 
 Use `pnpm generate:agent-skills` to regenerate `mcp-adapter/openapi.json` and the LobeHub reference packaged with the `slides` skill. `pnpm generate:agent-skills:check` checks both in CI. The registry is `scripts/slides-authoring.ts`; Payload fields, block specs and native request contracts supply the inputs. The pinned FastMCP adapter registers the explicit catalogue at startup. It is not the retired in-app MCP server.
