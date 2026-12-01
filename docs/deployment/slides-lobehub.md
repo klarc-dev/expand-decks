@@ -16,6 +16,18 @@ The dedicated Compose project is `/opt/slides-authoring-mcp-benjamin`, with ingr
 
 Verified from the LobeHub container after reading back the encrypted credential: 32 live tools matching the image catalogue (17 writes), successful Klarc deck listing, denial of the pilot organisation's deck, and HTTP 401 without a bearer. A chat in Benjamin's own session is still needed for end-to-end acceptance of create, edit, and export. To roll back, disable the personal LobeHub connector and stop only this Compose project. Do not delete decks or change Benjamin's account credentials.
 
+`SLIDES_UPLOAD_SOURCE_ORIGINS` is set to the LobeHub file store (`https://s3-lobe.klarc.eu`) on this instance only, so a chat can pass the download link of an attached or device-uploaded file to `upload_media`. The read-only pilot keeps it unset.
+
+### Updating a running connector
+
+Changing the adapter or the generated contract needs three steps, in this order. Each one was missed at least once and looks like a Slides bug from the chat.
+
+1. Build the image from `mcp-adapter/` on the host with the test target first, tag it with the commit, change `image:` in each `compose.yaml` (keep the previous file as `compose.yaml.bak-<old tag>`), then `docker compose up -d`.
+2. Compare the live `tools/list` with `mcp-adapter/openapi.json` compiled by `contract.py`: names, descriptions and input schemas must be equal.
+3. Refresh LobeHub's copy of the catalogue. LobeHub stores each tool's description and input schema in `user_connector_tools` at sync time and gives the model that copy, not the live one. Use `POST /api/v1/mcp-servers/{id}/sync` with the owner's key, or update the changed rows from the live catalogue and verify equality again. Until then the model keeps writing against the old schema.
+
+The `slides` skill is a separate copy per account: re-import it from GitHub `main` after a change to `.agents/skills/slides`.
+
 The `slides` skill is installed in the same personal account (ID `skl_ICFikcwUZYbc`). LobeHub imports skills per account, so the operator account first re-imported `.agents/skills/slides` from GitHub `main` through LobeHub's native import, which added `references/lobehub-tools.md` (32 tools, matching the adapter). That row was then copied to Benjamin's account in one transaction. Skill files are stored once by content hash, so no file was duplicated. Verified in the database only: identical content, manifest and resources, and all six reference files resolve. A library skill is opt-in per agent: it is not offered to a chat until it is enabled in that agent's tools, next to the **Slides** connector. To refresh after a skill change, re-import in the operator account and update the copied row, or have Benjamin import the same GitHub URL himself. To remove it, uninstall the skill from his LobeHub skill library.
 
 ## Build and configure
