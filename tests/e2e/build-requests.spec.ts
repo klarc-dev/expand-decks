@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+import { getPayload } from 'payload';
+
+import { buildConcurrencyKey } from '../../src/jobs/buildSlides';
+import { COLLECTIONS } from '../../src/lib/collections';
 import { BUILD_COOLDOWN_MS } from '../../src/lib/draftConfig';
+import config from '../../src/payload.config';
 
 const E2E_AUTHOR_AUTH_FILE = resolve('test-results/.auth/author.json');
 const E2E_VIEWER_AUTH_FILE = resolve('test-results/.auth/viewer.json');
@@ -60,25 +65,43 @@ test.describe('manual presentation build requests', () => {
   test('two concurrent rebuild requests queue exactly one native build', async ({ browser }) => {
     // Saving the organisation (admin-organisations.spec) rebuilds every deck it
     // owns, this one included, so the endpoint rightly answers 429 until that
-    // build has finished and its cooldown has elapsed. Wait for the deck to be
-    // idle instead of depending on how long the specs in between happen to take.
+    // build has left the queue and its cooldown has elapsed. Wait for the same
+    // two conditions the endpoint checks instead of depending on how long the
+    // specs in between happen to take.
     test.setTimeout(240_000);
     const data = await fixtures();
-    const { context, page } = await authenticatedPage(browser, E2E_AUTHOR_AUTH_FILE, baseURL);
+    const payload = await getPayload({ config });
     await expect
       .poll(
-        () =>
-          page.evaluate(
-            async ({ id, cooldown }) => {
-              const deck = await (await fetch(`/api/presentations/${id}?depth=0`)).json();
-              const sinceRequest = Date.now() - Date.parse(deck.lastBuildRequestedAt ?? '');
-              return deck.lastBuildStatus !== 'building' && !(sinceRequest < cooldown);
-            },
-            { id: data.buildPresentationId, cooldown: BUILD_COOLDOWN_MS },
-          ),
+        async () => {
+          const [deck, active] = await Promise.all([
+            payload.findByID({
+              collection: COLLECTIONS.presentations,
+              id: data.buildPresentationId,
+              depth: 0,
+              overrideAccess: true,
+            }),
+            payload.find({
+              collection: 'payload-jobs',
+              where: {
+                concurrencyKey: {
+                  equals: buildConcurrencyKey({ presentationId: data.buildPresentationId }),
+                },
+                completedAt: { exists: false },
+                or: [{ hasError: { equals: false } }, { hasError: { exists: false } }],
+              },
+              depth: 0,
+              limit: 1,
+              overrideAccess: true,
+            }),
+          ]);
+          const sinceRequest = Date.now() - Date.parse(deck.lastBuildRequestedAt ?? '');
+          return active.docs.length === 0 && !(sinceRequest < BUILD_COOLDOWN_MS);
+        },
         { timeout: 200_000, intervals: [2_000] },
       )
       .toBe(true);
+    const { context, page } = await authenticatedPage(browser, E2E_AUTHOR_AUTH_FILE, baseURL);
     const [first, concurrent] = await page.evaluate(async (id) => {
       const request = async () => {
         const response = await fetch(`/api/presentations/${id}/build`, { method: 'POST' });
