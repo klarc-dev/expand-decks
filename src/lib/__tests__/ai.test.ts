@@ -84,6 +84,45 @@ describe('forceNonStreamFetch()', () => {
     });
   });
 
+  it('retries with an automatic tool choice when the model refuses a forced one', async () => {
+    const refusal = JSON.stringify({
+      error: { message: 'tool_choice: type "tool" and "any" are not supported for this model.' },
+    });
+    fetchSpy
+      .mockResolvedValueOnce(new Response(refusal, { status: 400 }))
+      .mockResolvedValue(new Response('{"ok":true}'));
+    const request = (model: string) =>
+      forceNonStreamFetch('https://x/v1/chat/completions', {
+        method: 'POST',
+        body: JSON.stringify({ model, tools: [{ type: 'function' }], tool_choice: 'required' }),
+      });
+
+    const response = await request('no-forced-tools');
+
+    expect(await response.json()).toEqual({ ok: true });
+    const sent = () => fetchSpy.mock.calls.map((call) => JSON.parse(call[1].body).tool_choice);
+    expect(sent()).toEqual(['required', 'auto']);
+
+    // The refusal is remembered for that model only.
+    await request('no-forced-tools');
+    await request('other-model');
+    expect(sent()).toEqual(['required', 'auto', 'auto', 'required']);
+  });
+
+  it('returns other client errors untouched', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"error":{"message":"unknown model"}}', { status: 400 }),
+    );
+
+    const response = await forceNonStreamFetch('https://x/v1/chat/completions', {
+      method: 'POST',
+      body: JSON.stringify({ model: 'missing', tool_choice: 'required' }),
+    });
+
+    expect(response.status).toBe(400);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('passes a non-JSON body through unchanged', async () => {
     await forceNonStreamFetch('https://x/v1/chat/completions', { method: 'POST', body: 'hello' });
 
