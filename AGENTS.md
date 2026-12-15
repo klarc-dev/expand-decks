@@ -18,7 +18,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 
 ## Commands
 
-Package manager is **pnpm** (pinned by `packageManager`; workspace settings live in `pnpm-workspace.yaml`). Node 22.13.1 or newer.
+Package manager is **pnpm** (pinned by `packageManager`; workspace settings live in `pnpm-workspace.yaml`). Node 22.23.5 or newer.
 
 - `pnpm dev` — Next.js dev server (Payload admin at `/admin`, frontend at `/`).
 - `pnpm build` — Production build. A `prebuild` step copies `@payloadcms/next/dist/prod/styles.css` into `src/app/(payload)/payload-admin.css`; don't edit that file by hand.
@@ -146,7 +146,7 @@ Production runs three services (`docker-compose.yaml`): `postgres`, `payload` (w
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 

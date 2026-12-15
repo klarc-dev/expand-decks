@@ -1,5 +1,5 @@
 # -- Stage: base --
-FROM node:22.13-bookworm-slim AS base
+FROM node:22.23.5-bookworm-slim AS base
 ARG APP_COMMIT=unknown
 ENV APP_COMMIT=$APP_COMMIT
 # Pin pnpm to the lockfile's version for deterministic installs.
@@ -39,7 +39,7 @@ RUN pnpm generate:types \
     && pnpm build
 
 # -- Stage: production --
-FROM node:22.13-bookworm-slim AS production
+FROM node:22.23.5-bookworm-slim AS production
 ARG APP_COMMIT=unknown
 ENV APP_COMMIT=$APP_COMMIT
 
