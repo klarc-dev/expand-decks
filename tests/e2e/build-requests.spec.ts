@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+import { BUILD_COOLDOWN_MS } from '../../src/lib/draftConfig';
+
 const E2E_AUTHOR_AUTH_FILE = resolve('test-results/.auth/author.json');
 const E2E_VIEWER_AUTH_FILE = resolve('test-results/.auth/viewer.json');
 const E2E_FIXTURES_FILE = resolve('test-results/.auth/fixtures.json');
@@ -56,8 +58,27 @@ test.describe('manual presentation build requests', () => {
   });
 
   test('two concurrent rebuild requests queue exactly one native build', async ({ browser }) => {
+    // Saving the organisation (admin-organisations.spec) rebuilds every deck it
+    // owns, this one included, so the endpoint rightly answers 429 until that
+    // build has finished and its cooldown has elapsed. Wait for the deck to be
+    // idle instead of depending on how long the specs in between happen to take.
+    test.setTimeout(240_000);
     const data = await fixtures();
     const { context, page } = await authenticatedPage(browser, E2E_AUTHOR_AUTH_FILE, baseURL);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            async ({ id, cooldown }) => {
+              const deck = await (await fetch(`/api/presentations/${id}?depth=0`)).json();
+              const sinceRequest = Date.now() - Date.parse(deck.lastBuildRequestedAt ?? '');
+              return deck.lastBuildStatus !== 'building' && !(sinceRequest < cooldown);
+            },
+            { id: data.buildPresentationId, cooldown: BUILD_COOLDOWN_MS },
+          ),
+        { timeout: 200_000, intervals: [2_000] },
+      )
+      .toBe(true);
     const [first, concurrent] = await page.evaluate(async (id) => {
       const request = async () => {
         const response = await fetch(`/api/presentations/${id}/build`, { method: 'POST' });
