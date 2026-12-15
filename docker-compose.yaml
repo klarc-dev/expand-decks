@@ -109,8 +109,15 @@ services:
     mem_limit: 4g
     # long-lived scheduler: bare `jobs:run` is one-shot (exits 0, drains once)
     # which under restart:always caused an endless ~60s flap loop. --cron keeps
-    # the process alive and runs the default queue every minute.
-    command: ["pnpm", "exec", "payload", "jobs:run", "--queue", "default", "--cron", "* * * * *"]
+    # the process alive.
+    #
+    # Each poll claims at most two jobs and the queue is polled every 10 seconds
+    # (a poll is skipped while the previous one still runs). With Payload's
+    # default of ten jobs per poll, the first worker to wake took a whole batch
+    # and the other stayed idle: 10 documents against 2 on a 12-document
+    # indexing batch. Embedding and Slidev builds are CPU-bound, so a batch only
+    # goes faster when it is spread across the worker processes.
+    command: ["pnpm", "exec", "payload", "jobs:run", "--queue", "default", "--limit", "2", "--cron", "*/10 * * * * *"]
     depends_on:
       postgres:
         condition: service_healthy

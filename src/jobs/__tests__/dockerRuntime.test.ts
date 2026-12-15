@@ -27,6 +27,14 @@ describe('runtime image', () => {
     expect(worker).toContain(`OPENAI_MODEL: \${OPENAI_MODEL:-ultra}`);
   });
 
+  it('spreads a batch across workers instead of letting one claim it whole', () => {
+    const compose = readFileSync('docker-compose.yaml', 'utf8');
+    const worker = compose.slice(compose.indexOf('  payload-worker-1: &payload-worker'));
+
+    expect(worker).toContain('"--limit", "2"');
+    expect(worker).toContain('"--cron", "*/10 * * * * *"');
+  });
+
   it('gives every agent job consumer the same provider configuration', () => {
     const compose = readFileSync('docker-compose.yaml', 'utf8');
     const worker = compose.slice(compose.indexOf('  payload-worker-1: &payload-worker'));
