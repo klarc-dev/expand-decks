@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -11,6 +11,23 @@ async function fixtures(): Promise<Fixtures> {
   return JSON.parse(await readFile(E2E_FIXTURES_FILE, 'utf8')) as Fixtures;
 }
 
+/**
+ * Add a section and open it. A new row is rendered collapsed, and it appears a
+ * moment after the block is picked: an "Afficher tout" clicked before the row
+ * exists expands nothing and leaves the fields hidden, so the expand is retried
+ * until the row's fields are visible.
+ */
+async function addSection(page: Page, index: number) {
+  await page.getByRole('button', { name: /(?:add|ajouter) slide/i }).click();
+  await page.getByText('Section', { exact: true }).click();
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Afficher tout', exact: true }).click();
+    await expect(page.locator(`input[name="slides.${index}.number"]`)).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 20_000 });
+}
+
 test.describe('Payload slide-block authoring UI', () => {
   test.use({ storageState: E2E_AUTHOR_AUTH_FILE });
 
@@ -21,9 +38,7 @@ test.describe('Payload slide-block authoring UI', () => {
     const presentationId = data.slideCrudPresentationId;
     await page.goto(`/admin/collections/presentations/${presentationId}`);
 
-    await page.getByRole('button', { name: /(?:add|ajouter) slide/i }).click();
-    await page.getByText('Section', { exact: true }).click();
-    await page.getByRole('button', { name: 'Afficher tout', exact: true }).click();
+    await addSection(page, 0);
 
     const number = page.locator('input[name="slides.0.number"]');
     const title = page.locator('input[name="slides.0.title"]');
@@ -45,9 +60,7 @@ test.describe('Payload slide-block authoring UI', () => {
     await expect(page.locator('input[name="slides.0.number"]')).toHaveValue('01');
     await expect(page.locator('input[name="slides.0.title"]')).toHaveValue('E2E UI Section');
 
-    await page.getByRole('button', { name: /(?:add|ajouter) slide/i }).click();
-    await page.getByText('Section', { exact: true }).click();
-    await page.getByRole('button', { name: 'Afficher tout', exact: true }).click();
+    await addSection(page, 1);
     await page.locator('input[name="slides.1.number"]').fill('02');
     await page.locator('input[name="slides.1.title"]').fill('E2E UI Section Second');
     await page.getByRole('button', { name: /^(Save|Sauvegarder)$/ }).click();
