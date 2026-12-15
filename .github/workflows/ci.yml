@@ -149,7 +149,10 @@ jobs:
       (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: [self-hosted, Linux, X64, expand-decks]
     environment: production
-    timeout-minutes: 45
+    # The live gates call the production model alias. Since that alias answers
+    # with extended reasoning, the first gate alone takes about 28 minutes
+    # (8 before), and the job was cancelled at 45 with every gate so far passing.
+    timeout-minutes: 120
 
     services:
       postgres:
