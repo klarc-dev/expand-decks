@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { getPayload } from 'payload';
+
+import { COLLECTIONS } from '../../src/lib/collections';
+import config from '../../src/payload.config';
 
 const E2E_AUTHOR_AUTH_FILE = resolve('test-results/.auth/author.json');
 const E2E_FIXTURES_FILE = resolve('test-results/.auth/fixtures.json');
@@ -34,8 +38,21 @@ test.describe('Payload slide-block authoring UI', () => {
   test('author adds, edits, and saves a section slide through the block editor', async ({
     page,
   }) => {
+    // Three saves through the dev server's admin: the last one was still in
+    // flight when the default 30s budget ran out on CI.
+    test.setTimeout(120_000);
     const data = await fixtures();
     const presentationId = data.slideCrudPresentationId;
+    // Start from an empty deck so a retry does not inherit the slides a
+    // previous, interrupted attempt already saved.
+    const payload = await getPayload({ config });
+    await payload.update({
+      collection: COLLECTIONS.presentations,
+      id: presentationId,
+      data: { slides: [] },
+      overrideAccess: true,
+      context: { skipBuildQueue: true },
+    });
     await page.goto(`/admin/collections/presentations/${presentationId}`);
 
     await addSection(page, 0);
