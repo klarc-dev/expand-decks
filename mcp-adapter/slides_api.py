@@ -106,6 +106,8 @@ class SlidesAPI:
                 raise ToolError("Slides returned invalid JSON") from None
 
     async def get_token(self, rejected: str | None = None) -> str:
+        if not self.email or not self.password:
+            raise ToolError("Configure SLIDES_EMAIL and SLIDES_PASSWORD_FILE for your Slides account, then reload MCP")
         async with self.auth_lock:
             now = time.time()
             if self.session and self.session.token == rejected:

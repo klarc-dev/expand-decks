@@ -92,7 +92,7 @@ const documentSelect = [
 ];
 
 const deckCreate = z.strictObject({
-  ...payloadFieldShape(Presentations.fields, { pick: deckFields }),
+  ...payloadFieldShape(Presentations.fields, { pick: [...deckFields, 'organisation'] }),
   slides: z
     .array(slideInputSchema)
     .max(MAX_SLIDES)
@@ -160,7 +160,7 @@ export const authoringOperations: readonly AuthoringOperation[] = [
     select: deckSelect,
     body: deckCreate,
     description:
-      'Save a deck and its typed slides in one call using the author’s default Slides organisation. The native build starts asynchronously. Return the deck ID and use get_deck_outputs to follow it. Only intentionally create an empty deck to prepare an IA draft.',
+      'Save a deck and its typed slides in one call with an organisation ID from list_brands or create_brand. Omit organisation to use the author’s default. The native build starts asynchronously. Return the deck ID and use get_deck_outputs to follow it. Only intentionally create an empty deck to prepare an IA draft.',
   },
   {
     id: 'list_decks',
@@ -381,6 +381,17 @@ export const authoringOperations: readonly AuthoringOperation[] = [
     description: 'List accessible organisations and their deck brand settings.',
   },
   {
+    id: 'create_brand',
+    method: 'post',
+    path: '/api/organisations',
+    native: true,
+    write: true,
+    select: ['id', ...orgSelect],
+    body: z.strictObject(payloadFieldShape(Organisations.fields, { pick: orgSelect })),
+    description:
+      'Admin only. Create an organisation and its brand after approval. This does not grant memberships. Use the returned ID as organisation when creating decks or knowledge bases.',
+  },
+  {
     id: 'update_brand',
     method: 'patch',
     path: '/api/organisations/{id}',
@@ -439,8 +450,11 @@ export const authoringOperations: readonly AuthoringOperation[] = [
     native: true,
     write: true,
     select: baseSelect,
-    body: baseInput,
-    description: 'Create a knowledge base in the connector author’s sole organisation.',
+    body: z.strictObject(
+      payloadFieldShape(KnowledgeBases.fields, { pick: ['name', 'organisation'] }),
+    ),
+    description:
+      'Create a knowledge base with an organisation ID from list_brands or create_brand. Omit organisation only if the author belongs to exactly one organisation.',
   },
   {
     id: 'update_knowledge_base',

@@ -8,7 +8,7 @@
     "/api/presentations": {
       "post": {
         "operationId": "create_deck",
-        "description": "Save a deck and its typed slides in one call using the author’s default Slides organisation. The native build starts asynchronously. Return the deck ID and use get_deck_outputs to follow it. Only intentionally create an empty deck to prepare an IA draft.",
+        "description": "Save a deck and its typed slides in one call with an organisation ID from list_brands or create_brand. Omit organisation to use the author’s default. The native build starts asynchronously. Return the deck ID and use get_deck_outputs to follow it. Only intentionally create an empty deck to prepare an IA draft.",
         "x-slides-select": [
           "id",
           "title",
@@ -116,6 +116,12 @@
                       "boolean",
                       "null"
                     ]
+                  },
+                  "organisation": {
+                    "description": "Charte graphique (couleurs, logo, polices) appliquée à cette présentation",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "documentTemplate": {
                     "description": "Format fixe qui définit le canvas, les layouts et les sorties.",
@@ -11360,6 +11366,136 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "create_brand",
+        "description": "Admin only. Create an organisation and its brand after approval. This does not grant memberships. Use the returned ID as organisation when creating decks or knowledge bases.",
+        "x-slides-select": [
+          "id",
+          "name",
+          "primary",
+          "secondary",
+          "ink",
+          "paper",
+          "logo",
+          "logoWhite",
+          "logoBlack",
+          "website",
+          "bookingUrl",
+          "headingFont",
+          "bodyFont"
+        ],
+        "x-slides-write": true,
+        "x-slides-native": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Nom de l’organisation (disponible comme balise {org.name})"
+                  },
+                  "primary": {
+                    "description": "Couleur principale (titres, accents forts)",
+                    "type": "string"
+                  },
+                  "secondary": {
+                    "description": "Couleur secondaire (puces, éléments décoratifs)",
+                    "type": "string"
+                  },
+                  "ink": {
+                    "description": "Couleur du texte courant",
+                    "type": "string"
+                  },
+                  "paper": {
+                    "description": "Couleur de fond des diapositives claires",
+                    "type": "string"
+                  },
+                  "logo": {
+                    "description": "Version couleur, affichée sur fond clair",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoWhite": {
+                    "description": "Version blanche, affichée sur fond coloré ou sombre",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoBlack": {
+                    "description": "Version noire, utilisée sur fond clair si la version couleur manque",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "website": {
+                    "description": "URL https ; cible du logo et du nom en pied de page",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "bookingUrl": {
+                    "description": "URL https d’un agenda en ligne, proposée aux boutons du bloc cta",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "headingFont": {
+                    "description": "Famille Google Fonts pour les titres",
+                    "type": "string"
+                  },
+                  "bodyFont": {
+                    "description": "Famille Google Fonts pour le corps de texte",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Authorised Slides result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/organisations/{id}": {
@@ -11731,7 +11867,7 @@
       },
       "post": {
         "operationId": "create_knowledge_base",
-        "description": "Create a knowledge base in the connector author’s sole organisation.",
+        "description": "Create a knowledge base with an organisation ID from list_brands or create_brand. Omit organisation only if the author belongs to exactly one organisation.",
         "x-slides-select": [
           "id",
           "name",
@@ -11750,6 +11886,12 @@
                 "properties": {
                   "name": {
                     "type": "string"
+                  },
+                  "organisation": {
+                    "description": "Organisation propriétaire de la base. Si vous êtes membre de plusieurs organisations, choisissez laquelle.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [

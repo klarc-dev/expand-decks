@@ -46,6 +46,27 @@ def unexpected(request):
     pytest.fail(f"Unexpected upstream request: {request.method} {request.url.path}")
 
 
+@pytest.mark.parametrize("writes", [False, True])
+def test_stdio_catalog_and_missing_identity(monkeypatch, writes):
+    import asyncio
+    from fastmcp import Client
+    from server import stdio_server
+
+    monkeypatch.setenv("SLIDES_API_URL", ORIGIN)
+    monkeypatch.setenv("SLIDES_ENABLE_WRITES", str(int(writes)))
+    monkeypatch.delenv("SLIDES_EMAIL", raising=False)
+    monkeypatch.delenv("SLIDES_PASSWORD_FILE", raising=False)
+
+    async def check():
+        async with Client(stdio_server()) as session:
+            tools = await session.list_tools()
+            assert {t.name for t in tools} == {op.name for op in compile_contract(SPEC) if writes or not op.write}
+            refusal = await session.call_tool("list_decks", {}, raise_on_error=False)
+            assert refusal.is_error and "SLIDES_EMAIL" in str(refusal.content)
+
+    asyncio.run(check())
+
+
 def test_http_ingress_and_generated_catalog():
     with client(unexpected, allowed_host="mcp.example.test") as app:
         assert rpc(app, "tools/list", headers={}).status_code == 401

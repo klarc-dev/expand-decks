@@ -16,7 +16,7 @@ These tools are available only if a personal authenticated Slides connector has 
 
 | Tool | Effect | Use |
 | --- | --- | --- |
-| `create_deck` | Action | Save a deck and its typed slides in one call using the author’s default Slides organisation. The native build starts asynchronously. Return the deck ID and use get_deck_outputs to follow it. Only intentionally create an empty deck to prepare an IA draft. |
+| `create_deck` | Action | Save a deck and its typed slides in one call with an organisation ID from list_brands or create_brand. Omit organisation to use the author’s default. The native build starts asynchronously. Return the deck ID and use get_deck_outputs to follow it. Only intentionally create an empty deck to prepare an IA draft. |
 | `list_decks` | Read | List accessible decks with bounded pagination. Optionally match an exact slug. |
 | `get_deck` | Read | Read deck metadata and authoring settings. Use the individual slide tools for content and get_deck_outputs for exports. |
 | `update_deck` | Action | Change settings on an existing deck. To edit slides, use the slide commands instead. Does not change organisation or build metadata. |
@@ -35,12 +35,13 @@ These tools are available only if a personal authenticated Slides connector has 
 | `control_deck_draft` | Action | Cancel, restart, resume after an explicit approval decision, or use an authorised native time-travel operation. |
 | `list_fonts` | Read | Discover Google and bundled font families supported by Slides. |
 | `list_brands` | Read | List accessible organisations and their deck brand settings. |
+| `create_brand` | Action | Admin only. Create an organisation and its brand after approval. This does not grant memberships. Use the returned ID as organisation when creating decks or knowledge bases. |
 | `update_brand` | Action | Update branding for an authorised organisation. This affects decks that use the brand; obtain approval first. |
 | `list_media` | Read | Find accessible uploaded assets to reuse by ID in slide image or brand logo fields. The filename filter is an exact match on the stored name, not a search. |
 | `upload_media` | Action | Upload existing image or PDF bytes as a Slides media asset. Ordinary uploads are readable to other authenticated Slides users; use only content approved for this visibility. |
 | `list_knowledge_bases` | Read | List organisation-scoped knowledge bases and their readiness for grounding. |
 | `get_knowledge_base` | Read | Read a knowledge base and current readiness. |
-| `create_knowledge_base` | Action | Create a knowledge base in the connector author’s sole organisation. |
+| `create_knowledge_base` | Action | Create a knowledge base with an organisation ID from list_brands or create_brand. Omit organisation only if the author belongs to exactly one organisation. |
 | `update_knowledge_base` | Action | Rename an organisation knowledge base without changing access or indexing status. |
 | `list_knowledge_documents` | Read | List authorised knowledge documents and indexing status; optionally match one base ID. |
 | `get_knowledge_document` | Read | Read a knowledge document’s metadata and indexing status. |

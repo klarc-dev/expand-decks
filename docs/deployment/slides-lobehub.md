@@ -32,6 +32,10 @@ The `slides` skill is installed in the same personal account (ID `skl_ICFikcwUZY
 
 Nothing has to be enabled per agent on the deployed LobeHub revision (`klarc-dev/lobehub@f44b917`). An agent in the default agent mode lists every installed skill and can activate any enabled personal connector on demand, whether or not the agent's tool list names it. This was checked from chat on 2026-12-01 with an agent that lists no tools: it loaded the `slides` skill, activated the connector through the activator and called `list_decks`, and the agent's tool list stayed empty. Pinning the connector on an agent instead sends all 32 tool schemas (about 144 kB) with every request of that agent. Agents with an exact toolset (`toolMode: custom`, such as the built-in verify agent) and agents in manual skill mode only get what they pin. Upstream LobeHub later made library skills opt-in per agent, so check this again after a LobeHub upgrade.
 
+## Private stdio clients (Hermes)
+
+Run `uv --directory /absolute/path/to/mcp-adapter run --frozen python server.py` with the same `SLIDES_API_URL`, `SLIDES_EMAIL`, `SLIDES_PASSWORD_FILE`, optional upload origins and write switch as HTTP. Use a private password file outside the repository, readable only by the owner. Stdio exposes no listener and needs no ingress token. Without personal credentials only discovery works; verify with `list_decks` before writing. Retired `DECK_API_KEY` credentials are not supported. Reload the client after configuration or contract changes.
+
 ## Build and configure
 
 Use `pnpm generate:agent-skills` to regenerate `mcp-adapter/openapi.json` and the LobeHub reference packaged with the `slides` skill. `pnpm generate:agent-skills:check` checks both in CI. The registry is `scripts/slides-authoring.ts`; Payload fields, block specs and native request contracts supply the inputs. The pinned FastMCP adapter registers the explicit catalogue at startup. It is not the retired in-app MCP server.

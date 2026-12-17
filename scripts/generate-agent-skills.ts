@@ -280,7 +280,7 @@ Every action goes through the tools of the **Slides** connector, listed with the
 - **One slide**: \`preview_slide\` to check it before saving, \`manage_slide_layout\` to change its layout, \`revise_slide\` to rewrite it with AI.
 - **Images and files**: \`list_media\` to reuse an asset, \`upload_media\` to add one.
 - **Grounding documents**: the knowledge base tools.
-- **Brand and fonts**: \`list_brands\`, \`list_fonts\`, \`update_brand\`.
+- **Brand and fonts**: \`list_brands\`, \`create_brand\` (admin only), \`list_fonts\`, \`update_brand\`.
 - **Deletion**: the deletion tools return a confirmation link. Give it to the human, who confirms in Slides.
 
 ## Content rules

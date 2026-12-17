@@ -46,6 +46,36 @@ describe('generated Slides authoring contract', () => {
     }
   });
 
+  it('creates brands through native organisation access with defaultable brand fields', () => {
+    const create = authoringOperations.find(({ id }) => id === 'create_brand');
+    expect(create).toMatchObject({
+      method: 'post',
+      path: '/api/organisations',
+      native: true,
+      write: true,
+    });
+    const brand = { name: 'Studio' };
+    expect(create?.body?.parse(brand)).toEqual(brand);
+    expect(create?.body?.safeParse({ ...brand, logo: 3, primary: '#123456' }).success).toBe(true);
+    expect(create?.body?.safeParse({}).success).toBe(false);
+    expect(create?.body?.safeParse({ ...brand, users: [1] }).success).toBe(false);
+  });
+
+  it.each([
+    { resource: 'deck', input: { title: 'Demo', slides: [] } },
+    { resource: 'knowledge_base', input: { name: 'Research' } },
+  ])('allows an optional organisation ID only on $resource creation', ({ resource, input }) => {
+    const create = authoringOperations.find(({ id }) => id === `create_${resource}`)?.body;
+    const update = authoringOperations.find(({ id }) => id === `update_${resource}`)?.body;
+    expect(create?.parse(input)).toEqual(input);
+    const explicit = { ...input, organisation: 2 };
+    expect(create?.parse(explicit)).toEqual(explicit);
+    for (const organisation of [0, '2', null]) {
+      expect(create?.safeParse({ ...input, organisation }).success).toBe(false);
+    }
+    expect(update?.safeParse({ organisation: 2 }).success).toBe(false);
+  });
+
   it('advertises the visible-length budget of every limited rich text field', () => {
     const contract = JSON.stringify(generateAuthoringContract());
     expect(contract).toContain(
