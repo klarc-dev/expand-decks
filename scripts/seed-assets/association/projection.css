@@ -1,7 +1,8 @@
 /* Local webinar projection on a 1280 × 720 canvas. Give the worked calculations
    the available space rather than shrinking them to a desk-reference strip. */
 .slidev-layout {
-  --header-top: 3rem;
+  /* Clears the chrome logo (top 1.4rem + 26px ≈ 3rem) with a visible gap. */
+  --header-top: 4.5rem;
   --t-body: 1.24rem;
   --t-heading-subtext: 1.38rem;
 }
@@ -65,4 +66,18 @@
   width: 1px;
   height: 1px;
   margin-block-end: -1px;
+}
+/* The in-flow anchor would take the diagram grid's first track and push the
+   header into the stretchable row. Give it its own track and cancel its gap. */
+.print-slide-container .k-diagram-slide {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+.print-slide-container .k-diagram-slide > .k-page-anchor {
+  margin-block-end: calc(-1px - 1.1rem);
+}
+
+/* Chromium's PDF output omitted the first row of the fitted agenda: present in
+   the DOM, absent from the page. Rows that keep their content height print. */
+.print-slide-container .k-agenda--fit .k-ag-item {
+  min-height: auto;
 }

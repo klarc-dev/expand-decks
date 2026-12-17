@@ -1,5 +1,7 @@
 /*
- * Replacement for Emily's Cosmetic Labs presentation, ID 35.
+ * Replacement for Emily's Cosmetic Labs presentation, resolved by slug + organisation.
+ * Never target a numeric ID: IDs differ between databases, and a hard-coded ID
+ * once overwrote an unrelated deck.
  * Preview schema without a database: pnpm exec tsx scripts/seed-emily-cosmetic-labs.ts --check
  * Apply ONLY in an explicitly chosen environment: pnpm exec tsx --env-file-if-exists=.env scripts/seed-emily-cosmetic-labs.ts --apply
  * This script does not queue or run an export. Rebuild from the admin after review.
@@ -17,7 +19,7 @@ import { parseDocumentRenderPages, resolveDocumentTemplate } from '../src/docume
 import { slugFromTitle } from '../src/lib/slug';
 import type { Presentation } from '../src/payload-types';
 
-const PRESENTATION_ID = 35;
+const SLUG = 'presentation-cosmetic-labs';
 const ORGANISATION_ID = 9;
 const TITLE = 'Cosmetic Labs : presentation';
 const SITE = 'https://cosmetic-labs.com';
@@ -219,7 +221,7 @@ const { values } = parseArgs({
 });
 if (values.check === values.apply) {
   throw new Error(
-    'Choose exactly one mode: --check (no database) or --apply (update presentation 35).',
+    `Choose exactly one mode: --check (no database) or --apply (update presentation ${SLUG}).`,
   );
 }
 const authored = validatedSlides();
@@ -227,7 +229,7 @@ if (values.check) {
   console.log(
     JSON.stringify(
       {
-        id: PRESENTATION_ID,
+        slug: SLUG,
         slides: authored.length,
         titles: pages.map(({ title }) => title),
         schema: 'valid',
@@ -253,28 +255,32 @@ if (values.check) {
   ]);
   const payload = await getPayload({ config, disableOnInit: true, cron: false });
   try {
-    const existing = await payload.findByID({
+    const matches = await payload.find({
       collection: 'presentations',
-      id: PRESENTATION_ID,
+      where: { and: [{ slug: { equals: SLUG } }, { organisation: { equals: ORGANISATION_ID } }] },
+      limit: 2,
       depth: 0,
       overrideAccess: true,
     });
+    if (matches.totalDocs !== 1) {
+      throw new Error(`Expected exactly one presentation ${SLUG}, found ${matches.totalDocs}.`);
+    }
+    const existing = matches.docs[0]!;
     if (
       existing.title !== TITLE ||
-      existing.slug !== 'presentation-cosmetic-labs' ||
       existing.documentTemplate !== 'presentation' ||
       existing.language !== 'en' ||
       existing.organisation !== ORGANISATION_ID
     ) {
       throw new Error(
-        'Presentation 35 identity, template, language or organisation changed; refusing update.',
+        `Presentation ${SLUG} identity, template, language or organisation changed; refusing update.`,
       );
     }
     const richSlides = await convertSlidesMarkdownToLexical(structuredClone(authored), payload);
     parseDocumentRenderPages(resolveDocumentTemplate(existing.documentTemplate), richSlides);
     const saved = await payload.update({
       collection: 'presentations',
-      id: PRESENTATION_ID,
+      id: existing.id,
       data: { slides: richSlides as Presentation['slides'] },
       context: { skipBuildQueue: true },
       overrideAccess: true,
@@ -284,7 +290,7 @@ if (values.check) {
       throw new Error('Post-write slide count or organisation mismatch.');
     }
     console.log(
-      `Updated presentation ${PRESENTATION_ID}: ${pages.length} slides. No build was queued.`,
+      `Updated presentation ${existing.id} (${SLUG}): ${pages.length} slides. No build was queued.`,
     );
   } finally {
     await closeScriptPayload(payload);

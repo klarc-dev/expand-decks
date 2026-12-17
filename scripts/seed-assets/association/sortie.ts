@@ -7,81 +7,80 @@ const preference =
 const exclusion =
   '[C. com., art. L. 227-16](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006227180)';
 
+const exclusionPrix =
+  '[C. com., art. L. 227-18](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006227187) ; C. civ., art. 1843-4';
+
 export const sortie = [
   section(
-    '05',
-    'Le départ et la vente',
-    '**Départ ou vente ?** Objectif : prévoir dès le pacte ce qui se passe si un associé part ou si un acheteur se présente.',
-  ),
-  compare(
-    'Départ · Trois mécanismes',
-    'Quitter ses fonctions n’oblige pas à vendre ses actions',
-    [
-      [
-        'Fin des fonctions',
-        'Noé arrête de travailler pour la SAS. Sans clause, il **reste associé** avec ses 40 actions.',
-      ],
-      [
-        'Promesse de vente · pacte',
-        'Noé s’engage à l’avance à vendre si un motif prévu survient. Lina choisit d’acheter ou non[^1].',
-      ],
-      [
-        'Exclusion · statuts',
-        'Les statuts peuvent obliger Noé à céder, avec un motif, une procédure et un prix fixés à l’avance[^2].',
-      ],
-    ],
-    [promesse, exclusion],
-    'Retour au point de départ : Lina 60 actions, Noé 40, sans l’industriel.',
+    '06',
+    'Départ et sortie',
+    'Organiser dès le pacte le départ d’un fondateur et l’arrivée d’un acquéreur : fondement de la cession forcée, prix et liquidité.',
   ),
   table(
-    'Départ · Mise en situation',
-    'Noé part après deux ans : combien d’actions et à quel prix',
-    'Clauses fictives : 10 actions libérées par année de présence, valeur de marché de 1 000 € par action.',
-    ['Clause', 'Calcul', 'Résultat'],
+    '06 : Départ et sortie',
+    'Départ d’un associé fondateur',
+    'Sans clause, un associé qui quitte le projet garde ses actions. Trois mécanismes permettent de les lui racheter.',
+    ['Mécanisme', 'En clair', 'Où l’écrire', 'Prix de rachat'],
     [
       [
-        '**Reverse vesting** · acquisition progressive',
-        '40 actions − 2 ans × 10 = 20 actions',
-        'Lina peut racheter **20 actions**',
+        '**Promesse de vente**',
+        'L’associé s’engage à l’avance à vendre ses actions s’il part, sans pouvoir se rétracter[^1].',
+        'Pacte',
+        'Fixé par la clause ou par sa formule',
       ],
-      ['**Good leaver** · départ pour motif légitime', '20 × 1 000 €', '**20 000 €**'],
-      ['**Bad leaver** · faute grave, décote de 40 %', '20 × 600 €', '**12 000 €**'],
+      [
+        '**Exclusion**',
+        'Les statuts l’obligent à céder ses actions, pour un motif prévu. Il vote sur cette décision[^2].',
+        'Statuts',
+        'Statuts ; à défaut, accord ou expert[^3]',
+      ],
+      [
+        '**Reverse vesting**',
+        'Plus l’associé reste, moins ses actions sont rachetables.',
+        'Pacte',
+        'À fixer à part : le vesting ne règle que le nombre d’actions',
+      ],
     ],
-    [`Exemple contractuel, pas un barème légal · ${promesse}`],
+    [promesse, `${exclusion} ; Cass. com., 23 oct. 2007, n° 06-16.537`, exclusionPrix],
   ),
   compare(
-    'Vente · Trois clauses du pacte',
-    'Un tiers offre 60 000 € à Lina pour ses 60 actions',
+    '06 : Départ et sortie',
+    'Clauses de good et bad leaver',
     [
       [
-        'Préemption · acheter en priorité',
-        'Noé peut acheter les 60 actions au même prix, s’il trouve 60 000 € dans le délai prévu[^1].',
+        'Définir le motif',
+        'Démission, révocation, faute grave, incapacité : définition contractuelle précise et justificatif convenu. Prévoir la contestation et son effet sur les délais.',
       ],
       [
-        'Sortie conjointe (tag along) · partir ensemble',
-        'Noé peut exiger que le tiers rachète aussi ses 40 actions, au même prix. Sinon, Lina ne peut pas vendre.',
+        'Fixer la valeur',
+        'Date et méthode d’évaluation, données utilisées, procédure en cas de désaccord. La décote du bad leaver doit rester proportionnée.',
       ],
       [
-        'Sortie forcée (drag along) · obliger à vendre',
-        'Impossible ici : il faut 75 % des actions pour forcer Noé, Lina n’en a que 60 %.',
+        'Organiser la liquidité',
+        'Délai d’exercice, preuve du financement de l’acquéreur, date de paiement et pièces de réalisation. Le rachat par la SAS obéit à un autre régime.',
       ],
     ],
-    [`Seuils propres au pacte fictif · ${preference}`],
+    [promesse],
+    '**Illustration :** 20 actions sous option après deux ans ; 20 000 € en good leaver, 12 000 € avec une décote de 40 %.',
   ),
   compare(
-    'Vente · Contre-offre',
-    'Le tiers rachète tout : 80 000 € tout de suite, 40 000 € plus tard',
+    '06 : Départ et sortie',
+    'Clauses de cession',
     [
       [
-        'Ce que reçoit chacun',
-        '**Lina :** 48 000 € à la vente, jusqu’à 24 000 € ensuite. **Noé :** 32 000 €, jusqu’à 16 000 € ensuite.',
+        'Préemption',
+        'Priorité d’achat aux conditions notifiées. Clause du pacte violée : nullité ou substitution si l’acquéreur la connaissait[^1]. Clause statutaire : cession nulle[^2].',
       ],
       [
-        'Le complément de prix (earn-out)',
-        'Il n’est versé que si l’objectif convenu est atteint. Écrire l’objectif, l’accès aux chiffres et la date de paiement.',
+        'Sortie conjointe (tag along)',
+        'Le minoritaire peut céder aux mêmes conditions. L’acquéreur, tiers au pacte, n’est pas tenu : le cédant rachète ou renonce, selon la clause.',
+      ],
+      [
+        'Sortie forcée (drag along)',
+        'Seuil de déclenchement, prix plancher, égalité de traitement. Articulation avec la préemption à prévoir expressément.',
       ],
     ],
-    ['Hypothèses de négociation · même prix par action pour tous'],
-    '**À comparer :** 60 000 € comptant pour Lina dans la première offre, contre 48 000 € certains ici.',
+    [preference, 'C. com., art. L. 227-15'],
+    '**Illustration :** avec un drag à 75 %, le porteur de projet (60 %) ne peut pas forcer le développeur à céder.',
   ),
 ];

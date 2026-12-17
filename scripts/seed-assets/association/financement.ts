@@ -2,111 +2,109 @@ import { compare, section, table } from './layout';
 
 const jei =
   '[CGI, art. 44 sexies-0 A](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053543750/2026-12-01/)';
-const taille =
-  '[Recommandation 2003/361/CE, ann. art. 2 à 6](https://publications.europa.eu/resource/cellar/6ca8d655-126b-4a42-ada4-e9058fa45155.0007.01/DOC_1)';
-const bourse =
-  '[Bpifrance · Bourse French Tech Émergence](https://www.bpifrance.fr/catalogue-offres/bourse-french-tech-emergence)';
 const pret =
-  '[Bpifrance · Prêt Innovation R&D classique](https://www.bpifrance.fr/catalogue-offres/pret-innovation-rd-classique-0)';
+  '[Bpifrance : Prêt Innovation R&D classique](https://www.bpifrance.fr/catalogue-offres/pret-innovation-rd-classique-0)';
 
 export const financement = [
   section(
-    '04',
-    'Lever des fonds : JEI et Bpifrance',
-    '**JEI et Bpifrance ?** Objectif : faire entrer un investisseur sans perdre le statut JEI ni l’accès aux aides Bpifrance.',
-  ),
-  compare(
-    'JEI et Bpifrance · L’offre de l’industriel',
-    'Un industriel propose 100 000 € : à qui va l’argent',
-    [
-      [
-        'Augmentation de capital · la SAS reçoit',
-        'La SAS crée 100 actions nouvelles à 1 000 €. **+100 000 € en banque.** Lina 30 %, Noé 20 %, industriel 50 %.',
-      ],
-      [
-        'Achat d’actions · les fondateurs reçoivent',
-        'L’industriel rachète les 100 actions existantes. Lina touche 60 000 €, Noé 40 000 €. **La SAS ne reçoit rien.**',
-      ],
-    ],
-    ['C. com., art. L. 225-128 et L. 225-144'],
-    'Pour financer le projet, c’est l’augmentation de capital qui convient. Hypothèse : licence commerciale obtenue et apport de Noé confirmé.',
-  ),
-  table(
-    'JEI · Jeune entreprise innovante',
-    'Cinq conditions à remplir en même temps',
-    'Appréciées à la clôture de l’exercice. La détention doit être respectée en continu.',
-    ['Condition', 'Seuil', 'Preuve'],
-    [
-      [
-        '**Taille**',
-        'Moins de 250 salariés, et CA < 50 M€ ou bilan < 43 M€',
-        'Comptes, effectif moyen',
-      ],
-      ['**Âge**', 'Moins de 8 ans', 'Extrait Kbis'],
-      ['**Recherche**', 'Dépenses de R&D ≥ 20 % des charges', 'Dossier R&D rapproché des comptes'],
-      [
-        '**Détention**',
-        '≥ 50 % par des personnes physiques ou détenteurs admis',
-        'Registre des mouvements de titres',
-      ],
-      [
-        '**Activité nouvelle**',
-        'Pas une reprise ni une restructuration',
-        'Historique de l’activité',
-      ],
-    ],
-    [jei],
+    '05',
+    'Levée de fonds, JEI et aides',
+    'Faire entrer un investisseur, c’est accueillir un nouvel associé : ce que l’opération change pour les fondateurs, puis l’effet de sa présence sur le statut JEI et l’accès aux aides.',
   ),
   {
-    blockType: 'stats',
-    eyebrow: 'JEI · Le piège de la détention',
-    title: 'Une action de trop et la SAS perd la JEI',
-    lead: 'Lina et Noé gardent 100 actions. L’industriel n’est pas un détenteur admis (hypothèse).',
-    stats: [
+    blockType: 'timeline',
+    eyebrow: '05 : Levée de fonds',
+    title: 'Chronologie d’une levée de fonds',
+    lead: 'L’équilibre entre fondateurs et investisseur se fixe à la lettre d’intention : les étapes suivantes le vérifient, puis le rédigent.',
+    steps: [
       {
-        value: '50 %',
-        label: '100 actions nouvelles à 1 000 € : 100 000 € levés. Seuil atteint, sans marge.',
+        label: 'Préparation',
+        description:
+          'Montant recherché, valorisation, dataroom : statuts, pacte, contrats, chaîne des droits.',
       },
-      { value: '49,75 %', label: '101 actions au même prix : 101 000 € levés. Seuil manqué.' },
-      { value: '50 %', label: '100 actions à 1 010 € : mêmes 101 000 € levés. Seuil préservé.' },
-    ],
-    footnotes: [
-      { text: jei },
       {
-        text: 'Bon réflexe : négocier le prix par action plutôt que le nombre d’actions, et tenir à jour la table de capitalisation.',
+        label: 'Lettre d’intention',
+        description:
+          'Prix par action et clauses clés. Exclusivité et confidentialité engagent dès la signature.',
+      },
+      {
+        label: 'Audit',
+        description:
+          'L’investisseur vérifie la dataroom. Un défaut découvert rouvre la discussion sur le prix.',
+      },
+      {
+        label: 'Documentation',
+        description: 'Pacte, statuts modifiés et garanties : rédaction de ce que la lettre a fixé.',
+      },
+      {
+        label: 'Réalisation',
+        description:
+          'Décision des associés, souscription, versement des fonds, émission des actions.',
       },
     ],
   },
   table(
-    'Bpifrance · Taille de l’entreprise',
-    'Si l’industriel contrôle la SAS, ses effectifs comptent aussi',
-    'La bourse est réservée aux petites entreprises : moins de 50 salariés et CA ou bilan ≤ 10 M€.',
-    ['Situation', 'Effectifs retenus', 'Petite entreprise ?'],
+    '05 : Levée de fonds',
+    'Augmentation de capital et cession de titres',
+    'Deux voies d’entrée pour un investisseur, deux effets sur l’équilibre entre associés.',
+    ['Entre associés', 'Augmentation de capital', 'Cession de titres'],
     [
-      ['**SAS seule**', '8 salariés', 'Oui'],
-      ['**Industriel partenaire** · 50 % du capital, sans contrôle', '8 + 50 % de 60 = 38', 'Oui'],
       [
-        '**Industriel lié** · nomme la majorité des dirigeants',
-        '8 + 60 = 68',
-        '**Non : bourse perdue**',
+        '**Qui reçoit le prix ?**',
+        'La SAS : nominal et prime entrent dans ses fonds propres[^1].',
+        'L’associé cédant, imposé sur sa plus-value. La SAS ne reçoit rien.',
+      ],
+      [
+        '**Qui voit sa part baisser ?**',
+        'Ceux qui ne souscrivent pas. Dans le cas : 100 actions nouvelles, les fondateurs passent de 60 et 40 % à 30 et 20 %.',
+        'Le seul cédant : la part des autres associés est inchangée.',
+      ],
+      [
+        '**Avant l’entrée**',
+        'Adhésion au pacte ; licences entrantes à relire : changement de contrôle.',
+        'Mêmes vérifications ; agrément et préemption à purger.',
       ],
     ],
-    [`${taille} · Chiffres fictifs`],
+    ['C. com., art. L. 225-128'],
   ),
+  {
+    blockType: 'stats',
+    eyebrow: '05 : Levée de fonds',
+    title: 'Cas pratique : seuil de détention JEI',
+    lead: 'Règle : 50 % au moins du capital détenu en continu par des personnes physiques ou détenteurs admis[^1]. Ici : fondateurs 100 actions, industriel non admis.',
+    stats: [
+      {
+        value: '50 %',
+        label: '100 actions nouvelles à 1 000 € : 100 000 € levés, seuil tenu sans marge.',
+      },
+      { value: '49,75 %', label: '101 actions au même prix : 101 000 € levés, statut JEI perdu.' },
+      { value: '50 %', label: '100 actions à 1 010 € : même montant levé, seuil préservé.' },
+    ],
+    footnotes: [
+      { text: jei },
+      {
+        text: 'Le seuil vaut pour les droits de vote comme pour les droits aux bénéfices : des actions de préférence à dividende majoré peuvent le faire franchir.',
+      },
+    ],
+  },
   compare(
-    'Bpifrance · Deux aides à ne pas confondre',
-    'La bourse ne se rembourse pas, le prêt oui',
+    '05 : Levée de fonds',
+    'Fonds publics et fonds propres',
     [
       [
-        'Bourse French Tech Émergence · subvention',
-        'Petite entreprise de moins d’un an, projet deeptech. Jusqu’à 50 % des dépenses, plafond 90 000 €. Exemple : 120 000 € de dépenses → 60 000 €.',
+        'Fonds propres',
+        '**Définition :** capital, primes d’émission, réserves et résultats accumulés : l’argent des associés, que la société n’a pas à rembourser.\n\n**Attention :** les pertes les réduisent.',
       ],
       [
-        'Prêt Innovation R&D · dette',
-        'PME ou ETI, projet de R&D avant lancement. Montant plafonné à deux fois les fonds propres. Exemple : 80 000 € de fonds propres → 160 000 € au plus.',
+        'Quasi-fonds propres',
+        '**Définition :** financements durables mais remboursables : comptes courants d’associés bloqués, obligations convertibles, prêts participatifs.\n\n**Règle :** ils ne sont plus pris en compte pour dimensionner les aides[^1].',
+      ],
+      [
+        'Conséquences entre associés',
+        'Financer en capital plutôt qu’en compte courant avant de déposer un dossier ; convertir les comptes courants existants.\n\n**Exception :** le Prêt Innovation R&D retient encore les deux, 3 M€ au plus[^2].',
       ],
     ],
-    [bourse, pret],
-    '**Règle commune :** déposer le dossier avant d’engager les dépenses. Aucun montant n’est acquis d’avance.',
+    ['À confirmer auprès du financeur avant tout dépôt de dossier', pret],
+    'Un financeur public dimensionne son aide sur les fonds propres : la façon dont les associés financent la société compte autant que le montant.',
   ),
 ];

@@ -8,6 +8,7 @@ import type { Presentation } from '../src/payload-types';
 import { slugFromTitle } from '../src/lib/slug';
 
 import { pages, slideId, TITLE } from './seed-assets/association';
+import { officesFooter } from './seed-assets/klarc-closing';
 const ORGANISATION = 'Klarc';
 const TEMPLATE = resolveDocumentTemplate('presentation');
 
@@ -127,7 +128,7 @@ if (values.check) {
     if (!values.inspect) {
       const previousCover = presentation?.slides?.find((slide) => slide.blockType === 'cover');
       const speakers = await Promise.all(
-        ['Joachim Brindeau', 'Benjamin Visser'].map(async (name) => {
+        ['Joachim Brindeau'].map(async (name) => {
           const members = await payload.find({
             collection: 'users',
             depth: 0,
@@ -145,9 +146,7 @@ if (values.check) {
           return {
             ...prior,
             user,
-            description:
-              prior?.description ??
-              (name === 'Benjamin Visser' ? 'Fiscalité de l’innovation' : null),
+            description: prior?.description ?? null,
           };
         }),
       );
@@ -158,6 +157,11 @@ if (values.check) {
         | undefined;
       if (!cover) throw new Error('Couverture absente');
       cover.intervenants = speakers;
+      const closing = richSlides.find((slide) => slide.blockType === 'cta') as
+        | { footerNote?: unknown }
+        | undefined;
+      if (!closing) throw new Error('Diapositive de contact absente');
+      closing.footerNote = officesFooter();
       parseDocumentRenderPages(TEMPLATE, richSlides);
       const data = {
         title: TITLE,
