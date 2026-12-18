@@ -159,10 +159,11 @@ jobs:
         image: postgres:17-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_PASSWORD: ${{ secrets.EVAL_POSTGRES_PASSWORD }}
           POSTGRES_DB: slides_eval
         ports:
-          - 55432:5432
+          # Loopback only: this runner sits on a host whose published Docker ports are reachable from the internet.
+          - "127.0.0.1:55432:5432"
         options: >-
           --health-cmd "pg_isready -U postgres -d slides_eval"
           --health-interval 10s
@@ -171,8 +172,8 @@ jobs:
 
     env:
       NODE_ENV: test
-      DATABASE_URL: postgres://postgres:postgres@localhost:55432/slides_eval
-      OBSERVABILITY_DATABASE_URL: postgres://postgres:postgres@localhost:55432/slides_eval
+      DATABASE_URL: postgres://postgres:${{ secrets.EVAL_POSTGRES_PASSWORD }}@127.0.0.1:55432/slides_eval
+      OBSERVABILITY_DATABASE_URL: postgres://postgres:${{ secrets.EVAL_POSTGRES_PASSWORD }}@127.0.0.1:55432/slides_eval
       PAYLOAD_SECRET: eval-placeholder-secret
       NEXT_PUBLIC_SERVER_URL: http://localhost:4317
       CLIPROXYAPI_BASE_URL: ${{ secrets.CLIPROXYAPI_BASE_URL }}
