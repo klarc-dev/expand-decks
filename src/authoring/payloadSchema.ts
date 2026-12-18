@@ -63,7 +63,7 @@ function fieldSchema(field: Field): z.ZodType {
     case 'text':
     case 'textarea':
     case 'code': {
-      const schema = z.string();
+      const schema = field.required ? z.string().regex(/\S/) : z.string();
       return 'maxLength' in field && field.maxLength !== undefined
         ? schema.max(field.maxLength)
         : schema;
@@ -112,6 +112,24 @@ function fieldSchema(field: Field): z.ZodType {
   }
 }
 
+export function isAuthoringField(field: Field): field is Extract<Field, { name: string }> {
+  // Admin visibility is not API writability: a custom editor can own a hidden field.
+  return (
+    'name' in field &&
+    field.type !== 'ui' &&
+    !field.hidden &&
+    !field.admin?.readOnly &&
+    (!field.admin?.hidden || field.custom?.authoringRequired === true)
+  );
+}
+
+export function requiresAuthoringInput(field: Field): boolean {
+  return (
+    field.custom?.authoringRequired === true ||
+    ('required' in field && field.required === true && field.defaultValue === undefined)
+  );
+}
+
 function writableFieldSchema(field: Field, partial: boolean) {
   let schema = fieldSchema(field);
   if ('hasMany' in field && field.hasMany) {
@@ -120,8 +138,9 @@ function writableFieldSchema(field: Field, partial: boolean) {
       maxRows: 'maxRows' in field ? field.maxRows : undefined,
     });
   }
-  if (!('required' in field && field.required)) schema = schema.nullish();
-  else if (partial || 'defaultValue' in field) schema = schema.optional();
+  if (!requiresAuthoringInput(field)) {
+    schema = 'required' in field && field.required ? schema.optional() : schema.nullish();
+  } else if (partial) schema = schema.optional();
   const label = field.admin && 'description' in field.admin && field.admin.description;
   if (typeof label !== 'string') return schema;
   // Keep the transport note (format, visible-length budget) next to the admin guidance.
@@ -137,8 +156,7 @@ export function payloadFieldShape(
   const shape: Record<string, z.ZodType> = {};
   const pick = options.pick ? new Set(options.pick) : null;
   for (const field of flattenFields(fields)) {
-    if (!('name' in field) || field.type === 'ui' || field.admin?.hidden || field.admin?.readOnly)
-      continue;
+    if (!isAuthoringField(field)) continue;
     if (pick && !pick.delete(field.name)) continue;
     shape[field.name] = writableFieldSchema(field, options.partial ?? false);
   }

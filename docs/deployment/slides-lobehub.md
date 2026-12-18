@@ -20,25 +20,36 @@ Verified from the LobeHub container after reading back the encrypted credential:
 
 ### Updating a running connector
 
-Changing the adapter or the generated contract needs three steps, in this order. Each one was missed at least once and looks like a Slides bug from the chat.
+1. Deploy Slides first so Payload applies the additive `slides_user_api_keys` migration. Existing browser and password logins still work; the previous adapter can keep running during migration.
+2. In Payload admin, issue a separate native user API key for each existing active connector account; keep its role and organisation unchanged. Put the key in that adapter's read-only secret mount and set `SLIDES_API_KEY_FILE`. Remove the old password variable and mount for that adapter after verifying the cutover. Keep the existing LobeHub ingress bearer unchanged; never store the Payload key in LobeHub or GitHub Actions.
+3. Build the adapter from the same commit using the standard `mcp-adapter/Dockerfile`. Update the image pin in each standalone Compose project or in Chloé's Coolify service config. Verify authenticated MCP discovery and `list_decks` for each owner before refreshing LobeHub. Do not write to real decks as a smoke test.
+4. From that checkout on the LobeHub device host, as an operator allowed to run `lh` in the three existing owners' login environments, run:
 
-1. Build the image from `mcp-adapter/` on the host with the test target first, tag it with the commit, change `image:` in each `compose.yaml` (keep the previous file as `compose.yaml.bak-<old tag>`), then `docker compose up -d`.
-2. Compare the live `tools/list` with `mcp-adapter/openapi.json` compiled by `contract.py`: names, descriptions and input schemas must be equal.
-3. Refresh LobeHub's copy of the catalogue. LobeHub stores each tool's description and input schema in `user_connector_tools` at sync time and gives the model that copy, not the live one. Use `POST /api/v1/mcp-servers/{id}/sync` with the owner's key, or update the changed rows from the live catalogue and verify equality again. Until then the model keeps writing against the old schema.
+   ```sh
+   uv run --project mcp-adapter --frozen --python 3.12 python scripts/check-slides-mcp.py --refresh
+   ```
 
-The `slides` skill is a separate copy per account: re-import it from GitHub `main` after a change to `.agents/skills/slides`.
+   Without `--refresh`, this only checks the cached catalogues. It compares tool names, descriptions and full input schemas, including same-count drift. Refresh is an explicit post-deploy step; GitHub Actions does not hold owner keys or deploy the personal adapters. Re-import the skill separately if `.agents/skills/slides` changed.
+
+For rollback, restore the previous adapter image and its previous secret mount/config, then refresh that owner's LobeHub connector again. Revoke a key in Payload by clearing it on the user; changing membership away from active also invalidates it and requires issuing a new key after reactivation.
 
 The `slides` skill is installed in the same personal account (ID `skl_ICFikcwUZYbc`). It is connector-only: every step goes through the **Slides** connector tools, with no repository or CLI workflow. LobeHub imports skills per account, so the operator account re-imports `.agents/skills/slides` from GitHub `main` through LobeHub's native import, and that row is then copied to Benjamin's account in one transaction. Skill files are stored once by content hash, so no file is duplicated. LobeHub's update merges the file list instead of replacing it, so a reference deleted from the repository stays listed after a re-import: remove that key from `agent_skills.resources` in the same transaction as the copy, then read back that both rows list exactly the files on `main`. To remove it, uninstall the skill from his LobeHub skill library.
 
 Nothing has to be enabled per agent on the deployed LobeHub revision (`klarc-dev/lobehub@f44b917`). An agent in the default agent mode lists every installed skill and can activate any enabled personal connector on demand, whether or not the agent's tool list names it. This was checked from chat on 2026-12-01 with an agent that lists no tools: it loaded the `slides` skill, activated the connector through the activator and called `list_decks`, and the agent's tool list stayed empty. Pinning the connector on an agent instead sends all 32 tool schemas (about 144 kB) with every request of that agent. Agents with an exact toolset (`toolMode: custom`, such as the built-in verify agent) and agents in manual skill mode only get what they pin. Upstream LobeHub later made library skills opt-in per agent, so check this again after a LobeHub upgrade.
 
+## Chloé’s personal Klarc rollout
+
+Chloé’s **Slides** connector (`d90dbeac-04db-4511-94b2-d0b481cde58a`) runs on Coolify service `98puxujqjsa4vowld43ds3fd` at `https://slides-mcp-chloe.klarc.eu/mcp`. It uses a dedicated non-admin Slides author (`slides-mcp-chloe@connector.invalid`) scoped to Klarc only. The adapter uses the same image and 32-tool catalogue as Benjamin’s, with authoring enabled and separate secret files under `/opt/slides-authoring-mcp-chloe/secrets`. For rollback, disable Chloé’s connector and stop only this Coolify service; do not delete any decks.
+
 ## Private stdio clients (Hermes)
 
-Run `uv --directory /absolute/path/to/mcp-adapter run --frozen python server.py` with the same `SLIDES_API_URL`, `SLIDES_EMAIL`, `SLIDES_PASSWORD_FILE`, optional upload origins and write switch as HTTP. Use a private password file outside the repository, readable only by the owner. Stdio exposes no listener and needs no ingress token. Without personal credentials only discovery works; verify with `list_decks` before writing. Retired `DECK_API_KEY` credentials are not supported. Reload the client after configuration or contract changes.
+Run `uv --directory /absolute/path/to/mcp-adapter run --frozen python server.py` with the same `SLIDES_API_URL`, `SLIDES_API_KEY_FILE`, optional upload origins and write switch as HTTP. Use a private key file outside the repository, readable only by the owner. Stdio exposes no listener and needs no ingress token. Without personal credentials only discovery works; verify with `list_decks` before writing. Retired `DECK_API_KEY` credentials are not supported. Reload the client after configuration or contract changes.
 
 ## Build and configure
 
 Use `pnpm generate:agent-skills` to regenerate `mcp-adapter/openapi.json` and the LobeHub reference packaged with the `slides` skill. `pnpm generate:agent-skills:check` checks both in CI. The registry is `scripts/slides-authoring.ts`; Payload fields, block specs and native request contracts supply the inputs. The pinned FastMCP adapter registers the explicit catalogue at startup. It is not the retired in-app MCP server.
+
+For custom editors, distinguish hidden admin controls from server-managed fields. Mark required author inputs in the block spec even if the UI provides placeholder defaults. Test the generated MCP tool and the authenticated native write, including a rejected write that leaves the revision unchanged. After a schema change, roll out the matching adapter image to every owner and resync each LobeHub connector even if the tool names and count did not change. Refresh the installed skill reference as part of the same rollout.
 
 ```sh
 docker build --target test mcp-adapter
@@ -50,8 +61,7 @@ Deploy the matching Slides revision first. In Coolify, create a separate Dockerf
 | Runtime setting | Value |
 | --- | --- |
 | `SLIDES_API_URL` | Fixed HTTPS Slides origin, equal to `NEXT_PUBLIC_SERVER_URL`; no path, query or credentials |
-| `SLIDES_EMAIL` | Dedicated personal, active Slides account. Start with an author belonging to one approved organisation and set it as their default |
-| `SLIDES_PASSWORD_FILE` | Path to the mounted file holding that account's Slides password. First verify normal Payload password login works |
+| `SLIDES_API_KEY_FILE` | Mounted file containing the native Payload API key for this active Slides integration account |
 | `SLIDES_MCP_TOKEN_FILE` | Path to a distinct random ingress bearer token, at least 32 characters |
 | `SLIDES_MCP_ALLOWED_HOST` | Public connector hostname (port only if non-default and retained by ingress) |
 | `SLIDES_ENABLE_WRITES` | `0` for initial discovery, then `1` only for the approved test or authoring scope |
@@ -63,7 +73,7 @@ In a personal LobeHub workspace register the custom MCP as **Streamable HTTP**, 
 
 For an API-based setup in self-hosted LobeHub, `GET /api/v1/mcp-servers` lists the caller’s connectors. Register with `POST /api/v1/mcp-servers` using the personal API key with `mcp:write`. The request includes `identifier`, `name`, `serverUrl`, `isEnabled: false`, and `credentials: { type: 'bearer', token }`. Send the token through a secret-aware client, not command-line arguments or a checked-in file. Call `POST /api/v1/mcp-servers/{id}/sync` to discover tools, then read `GET /api/v1/mcp-servers/{id}` to verify status and the tool list. With adapter writes disabled, compare the discovered tool names with `mcp-adapter/openapi.json` operations marked `x-slides-write: false` (15 at the pilot revision). Enable the connector with `PATCH /api/v1/mcp-servers/{id}` only after verifying its owner and Slides scope. Sync again after changing the adapter’s write setting. Discovery alone does not prove chat can invoke the connector or supply attachment bytes.
 
-The adapter does not follow redirects, forward caller credentials, download arbitrary URLs, or automatically repeat writes. It refreshes its in-memory Payload JWT and only retries an idempotent GET once after a confirmed 401. Uploads take either inline bytes, `{file:{filename,base64,contentType?},_payload:{...}}`, or a download link, `{file:{filename,url,contentType?},_payload:{...}}`. A link is fetched only when its origin is listed in `SLIDES_UPLOAD_SOURCE_ORIGINS`, over HTTPS and without Slides credentials. One redirect is followed, and only to another listed origin: LobeHub gives the agent a stable `https://<lobehub>/f/<fileId>` link that redirects to a two-hour presigned link on its S3 domain, so both origins must be listed. Chat models cannot move megabytes of base64 through a tool call, so without that setting figures and source files cannot reach Slides from a chat. A presigned link is a bearer capability: list only the file store of the same LobeHub instance.
+The adapter does not follow redirects, forward caller credentials, download arbitrary URLs, or automatically repeat writes. It sends `Authorization: users API-Key …` only to the fixed Slides origin; a rejected key is not retried. Uploads take either inline bytes, `{file:{filename,base64,contentType?},_payload:{...}}`, or a download link, `{file:{filename,url,contentType?},_payload:{...}}`. A link is fetched only when its origin is listed in `SLIDES_UPLOAD_SOURCE_ORIGINS`, over HTTPS and without Slides credentials. One redirect is followed, and only to another listed origin: LobeHub gives the agent a stable `https://<lobehub>/f/<fileId>` link that redirects to a two-hour presigned link on its S3 domain, so both origins must be listed. Chat models cannot move megabytes of base64 through a tool call, so without that setting figures and source files cannot reach Slides from a chat. A presigned link is a bearer capability: list only the file store of the same LobeHub instance.
 
 When Slides refuses a request with 400, 409, 413, 422 or 423, the adapter returns the refusal's own summary, code and per-field reasons (bounded, allowlisted keys only), for example the visible-length limit a rich text field exceeded. Other statuses stay opaque. 502, 503 and 504 are reported as a restart: a Slides redeploy interrupts writes for about a minute. Limits are 8 MiB decoded per upload, 12 MiB inbound MCP request and 4 MiB upstream response. Never include request bodies, tokens, confirmation URLs, internal evidence or brief content in release logs.
 

@@ -46,6 +46,21 @@ describe('generated Slides authoring contract', () => {
     }
   });
 
+  it('accepts table headers even though the admin uses a custom table editor', () => {
+    const columns = ['Projet', 'Résultat', 'Suite'].map((header) => ({ header }));
+    const rows = [{ cells: columns.map(() => ({ value: null })) }];
+    const table = { blockType: 'table', title: 'Bilan', columns, rows };
+    const create = authoringOperations.find(({ id }) => id === 'create_deck')?.body;
+    expect(create?.parse({ title: 'Bilan', slides: [table] })).toMatchObject({ slides: [table] });
+    expect(slideInputSchema.safeParse({ ...table, columns: undefined }).success).toBe(false);
+    expect(slideInputSchema.safeParse({ ...table, columns: [{ header: '' }] }).success).toBe(false);
+    expect(slideInputSchema.safeParse({ ...table, rows: [{ cells: null }] }).success).toBe(false);
+    expect(slidePatchSchema.safeParse({ blockType: 'table', title: 'Nouveau titre' }).success).toBe(
+      true,
+    );
+    expect(slidePatchSchema.safeParse({ blockType: 'table', columns: null }).success).toBe(false);
+  });
+
   it('creates brands through native organisation access with defaultable brand fields', () => {
     const create = authoringOperations.find(({ id }) => id === 'create_brand');
     expect(create).toMatchObject({

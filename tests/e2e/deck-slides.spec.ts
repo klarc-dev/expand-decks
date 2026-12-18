@@ -18,6 +18,112 @@ async function json<T>(response: Awaited<ReturnType<APIRequestContext['get']>>, 
   return (await response.json()) as T;
 }
 
+test('native Payload keys preserve organisation scope, table fields, and membership revocation', async ({
+  playwright,
+  baseURL,
+  request,
+}) => {
+  const fixtures = JSON.parse(await readFile(`${authFiles}/fixtures.json`, 'utf8')) as {
+    organisationId: string;
+    foreignPresentationId: string;
+  };
+  const admin = await playwright.request.newContext({ baseURL });
+  const { token } = await json<{ token: string }>(
+    await admin.post('/api/users/login', {
+      data: { email: 'e2e-admin@expand.local', password: 'E2e-admin-password-4317' },
+    }),
+  );
+  const adminHeaders = { Authorization: `JWT ${token}` };
+  const apiKey = `${randomUUID()}${randomUUID()}`;
+  const headers = { Authorization: `users API-Key ${apiKey}` };
+  try {
+    const { doc: identity } = await json<{ doc: { id: number } }>(
+      await admin.post('/api/users', {
+        headers: adminHeaders,
+        data: {
+          email: `e2e-mcp-${randomUUID()}@expand.local`,
+          password: randomUUID(),
+          role: 'author',
+          membershipStatus: 'active',
+          organisations: [Number(fixtures.organisationId)],
+          defaultOrganisation: Number(fixtures.organisationId),
+          apiKey,
+        },
+      }),
+      201,
+    );
+    expect(identity).not.toHaveProperty('apiKey');
+    const foreign = await request.get(`${route}?deckId=${fixtures.foreignPresentationId}`, {
+      headers,
+    });
+    expect(foreign.status()).toBe(404);
+    await verifyTableAuthoring(request, headers);
+
+    const userPath = `/api/users/${identity.id}`;
+    const keyChange = await request.patch(userPath, { headers, data: { apiKey: randomUUID() } });
+    expect([200, 403]).toContain(keyChange.status());
+    const session = await json<{ user: { id: number } }>(
+      await request.get('/api/users/me', { headers }),
+    );
+    expect(session.user?.id).toBe(identity.id);
+    await json(
+      await admin.patch(userPath, {
+        headers: adminHeaders,
+        data: { membershipStatus: 'rejected' },
+      }),
+    );
+    expect(
+      (
+        await request.get(`${route}?deckId=${fixtures.foreignPresentationId}`, { headers })
+      ).status(),
+    ).toBe(401);
+    await json(
+      await admin.patch(userPath, { headers: adminHeaders, data: { membershipStatus: 'active' } }),
+    );
+    expect(
+      (
+        await request.get(`${route}?deckId=${fixtures.foreignPresentationId}`, { headers })
+      ).status(),
+    ).toBe(401);
+  } finally {
+    await admin.dispose();
+  }
+});
+
+async function verifyTableAuthoring(request: APIRequestContext, headers: Record<string, string>) {
+  const columns = ['Projet', 'Résultat', 'Suite'].map((header) => ({ header }));
+  const table = {
+    blockType: 'table',
+    title: 'Bilan',
+    columns,
+    rows: [{ cells: columns.map(() => ({ value: null })) }],
+  };
+  const { doc } = await json<{ doc: { id: number } }>(
+    await request.post('/api/presentations?depth=0', {
+      headers,
+      data: { title: `E2E table ${randomUUID()}`, slides: [table] },
+    }),
+    201,
+  );
+  const listPath = `${route}?deckId=${doc.id}`;
+  const deck = await json<DeckRead>(await request.get(listPath, { headers }));
+  expect(deck.slides[0]?.slide).toMatchObject(table);
+  const command = {
+    action: 'update',
+    deckId: doc.id,
+    slideId: deck.slides[0]!.slideId,
+    expectedRevision: deck.revision,
+  };
+  const post = (patch: Record<string, unknown>) =>
+    request.post(route, { headers, data: { ...command, patch: { blockType: 'table', ...patch } } });
+  await json(await post({ columns: columns.slice(0, 2) }), 422);
+  expect(await json(await request.get(listPath, { headers }))).toEqual(deck);
+  const renamed = columns.map(({ header }) => ({ header: `${header} 2025` }));
+  expect(await json(await post({ columns: renamed }))).toMatchObject({
+    slide: { ...table, columns: renamed },
+  });
+}
+
 test('edits one stable slide at a time and deletes it only after browser confirmation', async ({
   browser,
   baseURL,

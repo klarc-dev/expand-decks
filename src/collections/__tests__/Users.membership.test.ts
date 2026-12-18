@@ -46,8 +46,9 @@ describe('Users membership approval', () => {
 });
 
 describe('Users authentication', () => {
-  it('does not expose native API-key controls in the user editor', () => {
-    expect(Users.auth).not.toMatchObject({ useAPIKey: true });
+  it('enables Payload native API key authentication without disabling password login', () => {
+    expect(Users.auth).toMatchObject({ useAPIKey: true });
+    expect(Users.auth).not.toMatchObject({ disableLocalStrategy: true });
   });
 });
 

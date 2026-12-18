@@ -1,7 +1,7 @@
 <!-- GENERATED FILE. Run pnpm generate:agent-skills. Do not edit manually. -->
 # Deck schema reference
 
-This reference is generated from the Slides block specifications, document templates and layout contracts. These are the exact shapes the connector's `create_deck` and `manage_deck_slides` tools accept.
+This reference uses the same writable Payload block fields as the generated `create_deck` and `manage_deck_slides` input schemas, with draft and layout annotations. The live tool's published input schema is authoritative for the request envelope.
 
 ## Authoring invariants
 
@@ -93,10 +93,10 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–4
   - Admin guidance: Libellés indépendants au-dessus du titre. Une ligne par pastille.
 - `pills[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 40
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre principal de la diapositive de couverture · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `subtitle` (richText, draft + Payload)
@@ -106,7 +106,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–4
   - Admin guidance: Personnes affichées sur la diapositive de couverture
 - `intervenants[].user` (relationship, Payload only)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Target collection: `users`
   - Admin guidance: Utilisateur affiché comme intervenant
 - `intervenants[].description` (textarea, Payload only)
@@ -126,7 +126,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 8
   - Admin guidance: Numéro de section affiché (ex. "02")
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre de la section · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `subtitle` (richText, draft + Payload)
@@ -142,7 +142,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `statement`
@@ -157,7 +157,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Citation ou affirmation principale · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `body` (richText, draft + Payload)
@@ -173,7 +173,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `twoCols`
@@ -190,7 +190,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre (ex. "01 · Conseil financier")
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre principal de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `lead` (richText, draft + Payload)
@@ -209,7 +209,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–5
   - Admin guidance: Liste de cartes affichées dans la colonne droite
 - `rightCards[].title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 120
   - Admin guidance: Titre de la carte
 - `rightCards[].description` (richText, draft + Payload)
@@ -225,7 +225,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `cardGrid`
@@ -241,7 +241,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre principal de la grille · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `sidebarText` (richText, draft + Payload)
@@ -257,7 +257,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 12
   - Admin guidance: Numéro ou identifiant de la carte (ex. "01")
 - `cards[].title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 120
   - Admin guidance: Titre de la carte
 - `cards[].description` (richText, draft + Payload)
@@ -267,7 +267,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 - `reveal` (checkbox, Payload only)
   - Admin guidance: En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.
@@ -285,7 +285,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre principal de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `lead` (richText, draft + Payload)
@@ -295,18 +295,18 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 2–4
   - Admin guidance: Paires valeur/libellé affichées en ligne
 - `stats[].value` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 24
   - Admin guidance: Chiffre ou donnée (ex. "360°", "4")
 - `stats[].label` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 140
   - Admin guidance: Description courte de la valeur
 - `footnotes` (array, draft + Payload)
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `quotes`
@@ -322,7 +322,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre de la diapositive · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `lead` (richText, draft + Payload)
@@ -332,11 +332,11 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 1–4
   - Admin guidance: Liste des citations à afficher en grille
 - `quotes[].quote` (richText, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 380
   - Admin guidance: Texte de la citation
 - `quotes[].authorName` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 80
   - Admin guidance: Nom de l’auteur cité
 - `quotes[].authorRole` (text, draft + Payload)
@@ -355,7 +355,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `cta`
@@ -370,7 +370,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre principal centré (ex. "Merci", "Et maintenant ?") · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `subtitle` (richText, draft + Payload)
@@ -389,7 +389,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `table`
@@ -404,7 +404,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre du tableau · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `lead` (richText, draft + Payload)
@@ -413,10 +413,20 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
 - `tableVariant` (select, draft + Payload)
   - Options: reference, matrix
   - Admin guidance: reference : tableau standard. matrix : cellules de statut (ok / attention / bloqué) rendues en pastilles.
+- `columns` (array, draft + Payload)
+  - Required on create (or when adding a nested row)
+  - Rows: 2–5
+  - Admin guidance: En-têtes de colonnes ; chaque ligne doit avoir exactement autant de cellules
+- `columns[].header` (text, draft + Payload)
+  - Required on create (or when adding a nested row)
+  - Maximum visible length: 80
+  - Admin guidance: Libellé de la colonne
 - `rows` (array, draft + Payload)
+  - Required on create (or when adding a nested row)
   - Rows: 1–8
   - Admin guidance: Lignes du tableau ; chaque cellule correspond à une colonne, dans l’ordre
 - `rows[].cells` (array, draft + Payload)
+  - Required on create (or when adding a nested row)
   - Rows: 0–∞
   - Admin guidance: Une cellule par colonne, dans l’ordre des colonnes
 - `rows[].cells[].value` (richText, draft + Payload)
@@ -425,7 +435,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 - `reveal` (checkbox, Payload only)
   - Admin guidance: En présentation, chaque élément apparaît à l’appui sur Suivant. Le PDF affiche toujours tous les éléments.
@@ -443,7 +453,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre de la frise · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `lead` (richText, draft + Payload)
@@ -453,7 +463,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 2–6
   - Admin guidance: Étapes ordonnées, reliées par une ligne de progression (2 à 6)
 - `steps[].label` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 70
   - Admin guidance: Nom court de l’étape
 - `steps[].description` (textarea, draft + Payload)
@@ -466,7 +476,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `mermaid`
@@ -481,14 +491,14 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre du diagramme · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `lead` (richText, draft + Payload)
   - Maximum visible length: 160
   - Admin guidance: Phrase d’introduction affichée sous le titre, limitée à deux lignes (environ 160 caractères)
 - `source` (code, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 5000
   - Admin guidance: Code Mermaid brut (flowchart, sequenceDiagram, etc.), sans la clôture ```
 - `caption` (text, draft + Payload)
@@ -498,7 +508,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220
 
 ### `agenda`
@@ -514,7 +524,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Maximum visible length: 80
   - Admin guidance: Texte court au-dessus du titre
 - `title` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 180
   - Admin guidance: Titre du programme (ex. "Au programme") · Entourez un terme de crochets pour le mettre en valeur : [Klarc]
 - `lead` (richText, draft + Payload)
@@ -524,7 +534,7 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–8
   - Admin guidance: Laissez vide pour reprendre automatiquement les titres des blocs « Section » du plan. Remplissez pour personnaliser (2 à 8), numérotées automatiquement.
 - `items[].label` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 70
   - Admin guidance: Nom court de la section
 - `items[].description` (textarea, draft + Payload)
@@ -538,5 +548,5 @@ CONTRAT STRUCTUREL DU TEMPLATE (obligatoire, sans réordonner ni paginer automat
   - Rows: 0–3
   - Admin guidance: Notes numérotées affichées en bas de diapositive. Insérez [^1], [^2]… dans le contenu pour placer les appels en exposant. Lien possible : [texte](https://…).
 - `footnotes[].text` (text, draft + Payload)
-  - Required in Payload
+  - Required on create (or when adding a nested row)
   - Maximum visible length: 220

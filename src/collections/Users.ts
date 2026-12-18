@@ -101,6 +101,7 @@ export const Users: CollectionConfig = {
   slug: COLLECTIONS.users,
   auth: {
     depth: 0,
+    useAPIKey: true,
   },
   admin: {
     useAsTitle: 'email',
@@ -126,7 +127,14 @@ export const Users: CollectionConfig = {
       },
     ],
     beforeChange: [
-      ({ data, operation }) => {
+      ({ data, operation, originalDoc }) => {
+        // Payload's native API-key strategy does not run beforeLogin. Clear the
+        // key and its lookup index when membership is not active, so reactivation
+        // cannot silently restore the old credential.
+        if ((data.membershipStatus ?? originalDoc?.membershipStatus ?? 'active') !== 'active') {
+          data.apiKey = null;
+          data.apiKeyIndex = null;
+        }
         // OAuth auto-signup writes via the DB adapter, which bypasses field
         // defaults — stamp a role so new users never land role-less (and never
         // as admin). Normal admin-panel creates already carry an explicit role.
@@ -138,6 +146,9 @@ export const Users: CollectionConfig = {
     ],
   },
   fields: [
+    // Payload keeps its native storage, lookup and reveal behavior; only Slides
+    // admins can provision or rotate long-lived credentials.
+    { name: 'apiKey', type: 'text', access: { create: isAdminField, update: isAdminField } },
     {
       name: 'name',
       type: 'text',

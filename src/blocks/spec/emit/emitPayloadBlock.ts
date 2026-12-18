@@ -64,6 +64,7 @@ function emitRawField(field: FieldSpec): Field {
     admin: emitAdminMeta(payload),
   };
   if (payload.required) result.required = true;
+  if (payload.authoringRequired) result.custom = { authoringRequired: true };
   if (payload.access === 'isAdminField') {
     result.access = { create: isAdminField, update: isAdminField };
   }
@@ -89,7 +90,7 @@ function emitRawField(field: FieldSpec): Field {
   if (payload.type === 'richText') {
     result.editor = slideRichTextEditor;
     if (payload.maxLength !== undefined) {
-      result.custom = { maxVisibleLength: payload.maxLength };
+      result.custom = { ...(result.custom as object), maxVisibleLength: payload.maxLength };
       const nativeValidate = payload.validate;
       result.validate = async (value: unknown, options: unknown) => {
         if (typeof nativeValidate === 'function') {

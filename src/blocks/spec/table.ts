@@ -104,8 +104,9 @@ export const tableSpec = block({
         label: 'Colonnes',
         defaultValue: [{ header: '' }, { header: '' }],
         labels: { singular: 'Colonne', plural: 'Colonnes' },
-        description: 'En-têtes de colonnes',
+        description: 'En-têtes de colonnes ; chaque ligne doit avoir exactement autant de cellules',
         adminHidden: true,
+        authoringRequired: true,
         fields: [
           rawField(
             'header',
@@ -132,10 +133,12 @@ export const tableSpec = block({
         labels: { singular: 'Ligne', plural: 'Lignes' },
         description: 'Lignes du tableau ; chaque cellule correspond à une colonne, dans l’ordre',
         adminFieldComponent: '/components/TableEditor#default',
+        authoringRequired: true,
         validate: validateTableRows,
         fields: [
           rawField('cells', z.array(cell), optionalAi(z.array(aiCell)), {
             type: 'array',
+            authoringRequired: true,
             label: 'Cellules',
             labels: { singular: 'Cellule', plural: 'Cellules' },
             description: 'Une cellule par colonne, dans l’ordre des colonnes',

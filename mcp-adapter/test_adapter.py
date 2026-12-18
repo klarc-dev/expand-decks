@@ -1,7 +1,6 @@
 import base64
 import copy
 import json
-import time
 from pathlib import Path
 
 import httpx
@@ -15,12 +14,19 @@ from slides_api import SlidesAPI
 SPEC = json.loads(Path(__file__).with_name("openapi.json").read_text())
 ORIGIN = "https://slides.test"
 SECRET = "personal-token-" + "a" * 32
+API_KEY = "payload-test-key"
 HEADERS = {"Authorization": f"Bearer {SECRET}", "Accept": "application/json, text/event-stream"}
 
 
 def client(handler, upload_origins=(), **kwargs):
-    api = SlidesAPI(ORIGIN, "author@example.test", "payload-password", transport=httpx.MockTransport(handler),
-                    upload_origins=upload_origins)
+    def upstream(request):
+        if request.url.host == "slides.test":
+            assert request.headers["authorization"] == f"users API-Key {API_KEY}"
+        else:
+            assert "authorization" not in request.headers
+        return handler(request)
+
+    api = SlidesAPI(ORIGIN, API_KEY, transport=httpx.MockTransport(upstream), upload_origins=upload_origins)
     return TestClient(create_app(SPEC, api, ingress_token=SECRET, **kwargs), base_url="https://localhost")
 
 
@@ -37,11 +43,6 @@ def invoke(client, name, **arguments):
     return response.json()["result"]
 
 
-def login(index, ttl=600):
-    return httpx.Response(200, json={"token": f"jwt.session{index}.sig", "exp": int(time.time()) + ttl},
-                          headers={"set-cookie": "payload-token=do-not-forward; Path=/"})
-
-
 def unexpected(request):
     pytest.fail(f"Unexpected upstream request: {request.method} {request.url.path}")
 
@@ -54,15 +55,14 @@ def test_stdio_catalog_and_missing_identity(monkeypatch, writes):
 
     monkeypatch.setenv("SLIDES_API_URL", ORIGIN)
     monkeypatch.setenv("SLIDES_ENABLE_WRITES", str(int(writes)))
-    monkeypatch.delenv("SLIDES_EMAIL", raising=False)
-    monkeypatch.delenv("SLIDES_PASSWORD_FILE", raising=False)
+    monkeypatch.delenv("SLIDES_API_KEY_FILE", raising=False)
 
     async def check():
         async with Client(stdio_server()) as session:
             tools = await session.list_tools()
             assert {t.name for t in tools} == {op.name for op in compile_contract(SPEC) if writes or not op.write}
             refusal = await session.call_tool("list_decks", {}, raise_on_error=False)
-            assert refusal.is_error and "SLIDES_EMAIL" in str(refusal.content)
+            assert refusal.is_error and "SLIDES_API_KEY_FILE" in str(refusal.content)
 
     asyncio.run(check())
 
@@ -102,50 +102,67 @@ def test_http_ingress_and_generated_catalog():
         assert all(branch["additionalProperties"] is False for branch in file["anyOf"])
 
 
-def test_get_reauth_uses_fixed_origin_and_native_projection():
+def test_generated_tools_forward_table_headers_on_create_insert_and_update():
+    columns = [{"header": header} for header in ("Project", "Result", "Next step")]
+    table = {"blockType": "table", "title": "Review", "columns": columns,
+             "rows": [{"cells": [{"value": None} for _ in columns]}]}
+    create = {"title": "Review", "slides": [table]}
+    target = {"deckId": 1, "expectedRevision": "a" * 64}
+    insert = {**target, "action": "insert", "index": 1, "slide": table}
+    update = {**target, "action": "update", "slideId": "table-1",
+              "patch": {"blockType": "table", "columns": columns}}
     calls = []
 
     def handler(req):
-        calls.append(req)
+        calls.append((req.url.path, json.loads(req.content)))
+        return httpx.Response(200, json={"id": 1, "title": "Review"})
+
+    with client(handler, enable_writes=True) as app:
+        for name, body in [("create_deck", create), ("manage_deck_slides", insert),
+                           ("manage_deck_slides", update)]:
+            assert not invoke(app, name, body=body).get("isError", False)
+        for invalid in [{key: value for key, value in table.items() if key != "columns"},
+                        {**table, "columns": [{"header": ""}, {"header": "Result"}]}]:
+            assert invoke(app, "create_deck", body={**create, "slides": [invalid]})["isError"]
+    assert calls == [("/api/presentations", create), ("/api/deck-slides", insert),
+                     ("/api/deck-slides", update)]
+
+
+def test_native_key_uses_fixed_origin_and_native_projection():
+    calls = []
+
+    def handler(req):
+        calls.append(req.url.path)
         assert str(req.url).startswith(ORIGIN + "/api/")
         assert "cookie" not in req.headers and "x-client-api-key" not in req.headers
-        if req.url.path == "/api/users/login":
-            assert "authorization" not in req.headers
-            assert json.loads(req.content) == {"email": "author@example.test", "password": "payload-password"}
-            return login(len(calls))
-        assert req.headers["authorization"] == f"JWT jwt.session{1 if len(calls) == 2 else 3}.sig"
         assert req.url.params["limit"] == "20" and req.url.params["depth"] == "0"
         assert req.url.params["where[slug][equals]"] == "my-deck"
         assert req.url.params["select[title]"] == "true"
-        if len(calls) == 2:
-            return httpx.Response(401)
-        return httpx.Response(200, json={"docs": [{"title": "Deck", "internal": "hidden"}], "totalDocs": 1, "other": "hidden"})
+        return httpx.Response(200, json={"docs": [{"title": "Deck", "internal": "hidden"}], "totalDocs": 1})
 
     with client(handler) as app:
         response = rpc(app, "tools/call", {"name": "list_decks", "arguments": {"slug": "my-deck"}},
                        headers={**HEADERS, "X-Client-Api-Key": "unused", "Cookie": "unused"})
         assert response.json()["result"]["structuredContent"] == {"docs": [{"title": "Deck"}], "totalDocs": 1}
-        assert invoke(app, "list_decks", slug="my-deck")["structuredContent"]["totalDocs"] == 1
-    assert len(calls) == 5
+    assert calls == ["/api/presentations"]
 
 
-def test_expiring_jwt_is_refreshed_before_dispatch():
+@pytest.mark.parametrize("tool,arguments,path", [
+    ("list_decks", {}, "/api/presentations"),
+    ("preview_slide", {"body": {"presentationId": 1, "block": {"blockType": "cover", "title": "Slide"}}},
+     "/api/slide-preview"),
+])
+def test_invalid_key_is_not_retried(tool, arguments, path):
     calls = []
 
     def handler(req):
         calls.append(req.url.path)
-        if req.url.path == "/api/users/login":
-            return login(1, ttl=45)
-        if req.url.path == "/api/users/refresh-token":
-            assert req.headers["authorization"] == "JWT jwt.session1.sig"
-            return httpx.Response(200, json={"refreshedToken": "jwt.refreshed.sig", "exp": int(time.time()) + 600})
-        assert req.headers["authorization"] == ("JWT jwt.session1.sig" if len(calls) == 2 else "JWT jwt.refreshed.sig")
-        return httpx.Response(200, json={"id": 1, "title": "Test"})
+        return httpx.Response(401)
 
     with client(handler) as app:
-        for _ in range(2):
-            assert invoke(app, "get_deck", id=1)["structuredContent"]["title"] == "Test"
-    assert calls == ["/api/users/login", "/api/presentations/1", "/api/users/refresh-token", "/api/presentations/1"]
+        result = invoke(app, tool, **arguments)
+        assert result["isError"] and "401" in str(result) and API_KEY not in str(result)
+    assert calls == [path]
 
 
 @pytest.mark.parametrize("status", [401, 403, 503, None])
@@ -154,9 +171,7 @@ def test_mutation_never_replayed_after_dispatch(status):
 
     def handler(req):
         calls.append(req)
-        if req.url.path == "/api/users/login":
-            return login(1)
-        assert req.method == "PATCH" and req.headers["authorization"] == "JWT jwt.session1.sig"
+        assert req.method == "PATCH"
         assert json.loads(req.content) == {"title": "One"}
         if status is None:
             raise httpx.ReadTimeout("do not echo upstream secrets")
@@ -165,7 +180,7 @@ def test_mutation_never_replayed_after_dispatch(status):
     with client(handler, enable_writes=True) as app:
         result = invoke(app, "update_deck", id=12, body={"title": "One"})
         assert result["isError"] and "upstream secrets" not in str(result)
-    assert len(calls) == 2
+    assert len(calls) == 1
 
 
 def test_refusal_reason_is_returned_and_restart_is_named():
@@ -183,7 +198,7 @@ def test_refusal_reason_is_returned_and_restart_is_named():
     ])
 
     def handler(req):
-        return login(1) if req.url.path == "/api/users/login" else next(replies)
+        return next(replies)
 
     with client(handler, enable_writes=True) as app:
         results = [str(invoke(app, "update_deck", id=12, body={"title": "One"})) for _ in range(5)]
@@ -194,21 +209,6 @@ def test_refusal_reason_is_returned_and_restart_is_named():
     assert "slide.title: Too big" in results[2] and "code: invalid_request" in results[2]
     assert results[3].count("HTTP 422") and " — " not in results[3]
     assert "restarting or unavailable" in results[4] and "send the same request again" in results[4]
-
-
-def test_read_only_post_never_replayed():
-    calls = []
-
-    def handler(req):
-        calls.append(req.url.path)
-        return login(1) if req.url.path == "/api/users/login" else httpx.Response(401)
-
-    with client(handler) as app:
-        result = invoke(app, "preview_slide", body={"presentationId": 1, "block": {
-            "blockType": "cover", "title": "Slide",
-        }})
-        assert result["isError"] and "401" in str(result)
-    assert calls == ["/api/users/login", "/api/slide-preview"]
 
 
 def test_nested_validation_unknown_args_and_remote_file_rejection():
@@ -230,8 +230,6 @@ def test_valid_nested_mutation_and_multipart_upload():
             "slide": {"blockType": "cover", "title": "Valid cover"}}
 
     def handler(req):
-        if req.url.path == "/api/users/login":
-            return login(1)
         if req.url.path == "/api/deck-slides":
             assert json.loads(req.content) == body
             assert not req.url.query
@@ -256,8 +254,6 @@ def test_upload_link_is_fetched_only_from_the_approved_file_store():
 
     def handler(req):
         calls.append(str(req.url))
-        if req.url.path == "/api/users/login":
-            return login(1)
         if req.url.host == "signed.test":
             assert "authorization" not in req.headers and "x-amz-signature" in str(req.url).lower()
             return httpx.Response(200, content=b"\x89PNG-bytes")
@@ -307,9 +303,7 @@ def test_reply_bounds_redirects_and_ingress_body_limit(monkeypatch):
 
     def handler(req):
         calls.append(req.url)
-        if req.url.path == "/api/users/login":
-            return login(1)
-        if len(calls) == 2:
+        if len(calls) == 1:
             return httpx.Response(307, headers={"location": "https://other.test/private"})
         return httpx.Response(200, json={"docs": ["a" * (4 * 1024 * 1024)]})
 
@@ -321,7 +315,7 @@ def test_reply_bounds_redirects_and_ingress_body_limit(monkeypatch):
         assert rpc(app, "tools/list").status_code == 413
         assert rpc(app, "tools/list", headers={}).status_code == 401
         assert app.post("/mcp", headers=HEADERS, content=iter([b"12345", b"67890"])).status_code == 413
-    assert len(calls) == 3
+    assert len(calls) == 2
 
 
 def test_openapi_fail_closed():

@@ -151,9 +151,8 @@ def settings(*, stdio=False):
     writes = os.getenv("SLIDES_ENABLE_WRITES", "0")
     if writes not in {"0", "1"}:
         raise ValueError("SLIDES_ENABLE_WRITES must be 0 or 1")
-    email = os.getenv("SLIDES_EMAIL", "") if stdio else os.environ["SLIDES_EMAIL"]
-    password = "" if stdio and not os.getenv("SLIDES_PASSWORD_FILE") else secret_file("SLIDES_PASSWORD_FILE")
-    api = SlidesAPI(os.environ["SLIDES_API_URL"], email, password,
+    api_key = "" if stdio and not os.getenv("SLIDES_API_KEY_FILE") else secret_file("SLIDES_API_KEY_FILE")
+    api = SlidesAPI(os.environ["SLIDES_API_URL"], api_key,
                     upload_origins=os.getenv("SLIDES_UPLOAD_SOURCE_ORIGINS", "").split())
     return dict(spec=spec, api=api, enable_writes=writes == "1")
 

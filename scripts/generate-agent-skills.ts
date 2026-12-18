@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { isAuthoringField, requiresAuthoringInput } from '../src/authoring/payloadSchema';
 import { ALL_SPECS } from '../src/blocks/spec';
 import type { Field } from 'payload';
 import { z } from 'zod';
@@ -53,7 +54,7 @@ function authorFields(spec: BlockSpec) {
     prefix = '',
   ): Array<{ path: string; field: Field; ai: boolean; maxLength?: number }> {
     return fields.flatMap((field) => {
-      if (!('name' in field) || field.type === 'ui' || field.admin?.hidden) return [];
+      if (!isAuthoringField(field)) return [];
       const path = prefix + field.name;
       const input = shape?.properties?.[field.name];
       return [
@@ -79,10 +80,11 @@ function fieldLines({
 }: ReturnType<typeof authorFields>[number]): string[] {
   const description =
     field.admin && 'description' in field.admin ? field.admin.description : undefined;
-  const length = 'maxLength' in field ? (field.maxLength ?? maxLength) : maxLength;
+  const length =
+    ('maxLength' in field && field.maxLength) || field.custom?.maxVisibleLength || maxLength;
   return [
     '- `' + path + '` (' + field.type + (ai ? ', draft + Payload)' : ', Payload only)'),
-    'required' in field && field.required && '  - Required in Payload',
+    requiresAuthoringInput(field) && '  - Required on create (or when adding a nested row)',
     'relationTo' in field && '  - Target collection: `' + String(field.relationTo) + '`',
     field.type === 'array' && '  - Rows: ' + (field.minRows ?? 0) + '–' + (field.maxRows ?? '∞'),
     length && '  - Maximum visible length: ' + length,
@@ -169,7 +171,7 @@ function renderSchemaReference(): string {
   return `<!-- GENERATED FILE. Run pnpm generate:agent-skills. Do not edit manually. -->
 # Deck schema reference
 
-This reference is generated from the Slides block specifications, document templates and layout contracts. These are the exact shapes the connector's \`create_deck\` and \`manage_deck_slides\` tools accept.
+This reference uses the same writable Payload block fields as the generated \`create_deck\` and \`manage_deck_slides\` input schemas, with draft and layout annotations. The live tool's published input schema is authoritative for the request envelope.
 
 ## Authoring invariants
 

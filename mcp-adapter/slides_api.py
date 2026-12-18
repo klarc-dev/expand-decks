@@ -1,12 +1,10 @@
-"""Bounded HTTP transport to one Slides origin with an in-memory Payload login."""
+"""Bounded HTTP transport to one Slides origin using a native Payload API key."""
 
 import asyncio
 import base64
 import binascii
 import json
 import re
-import time
-from dataclasses import dataclass
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Any
 from urllib.parse import urlsplit
@@ -19,7 +17,6 @@ from contract import NATIVE_ENVELOPE, SEGMENT, Operation
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_REQUEST_BYTES = 12 * 1024 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
-MAX_AUTH_BYTES = 128 * 1024
 MAX_REFUSAL_BYTES = 64 * 1024
 MAX_UPLOAD_REDIRECTS = 1
 # Refusals that describe the caller's own input or a stale precondition. Their
@@ -28,12 +25,9 @@ REFUSAL_STATUSES = {400, 409, 413, 422, 423}
 RESTART_STATUSES = {502, 503, 504}
 REFUSAL_CODE = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
 MAX_UPLOAD_ENCODED = 4 * ((MAX_UPLOAD_BYTES + 2) // 3)
-AUTH_COOLDOWN_SECONDS = 15
-REFRESH_WINDOW_SECONDS = 60
 REQUEST_DEADLINE_SECONDS = 30
 FILENAME = re.compile(r"[^/\\\\\x00-\x1f\x7f]{1,255}\Z")
 CONTENT_TYPE = re.compile(r"[a-zA-Z0-9!#$&^_.+-]+/[a-zA-Z0-9!#$&^_.+-]+\Z")
-JWT = re.compile(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\Z")
 LINK_FIELDS = {"href", "url", "confirmationUrl", "thumbnailURL"}
 
 
@@ -54,18 +48,13 @@ class NoCookies(DefaultCookiePolicy):
         return False
 
 
-@dataclass(frozen=True)
-class Session:
-    token: str
-    expires: int
-
-
 class SlidesAPI:
-    def __init__(self, origin: str, email: str, password: str, *, transport=None, upload_origins=()):
+    def __init__(self, origin: str, api_key: str, *, transport=None, upload_origins=()):
         self.origin = validate_origin(origin)
         self.upload_origins = frozenset(validate_origin(value) for value in upload_origins)
-        self.email = email
-        self.password = password
+        if api_key and not re.fullmatch(r"[!-~]+", api_key):
+            raise ValueError("Invalid Payload API key format")
+        self.api_key = api_key
         self.client = httpx.AsyncClient(
             transport=transport, follow_redirects=False, trust_env=False,
             timeout=httpx.Timeout(20, connect=5),
@@ -73,19 +62,15 @@ class SlidesAPI:
             cookies=CookieJar(policy=NoCookies()),
             headers={"Accept": "application/json", "Accept-Encoding": "identity"},
         )
-        self.session = None
-        self.auth_lock = asyncio.Lock()
         self.slots = asyncio.Semaphore(8)
-        self.next_login = 0.0
 
     async def close(self):
-        self.session = None
         await self.client.aclose()
 
-    async def request(self, method, path, *, token=None, headers=None, max_bytes=MAX_RESPONSE_BYTES, **kwargs):
-        headers = dict(headers or {})
-        if token:
-            headers["Authorization"] = f"JWT {token}"
+    async def request(self, method, path, *, headers=None, **kwargs):
+        if not self.api_key:
+            raise ToolError("Configure SLIDES_API_KEY_FILE, then reload MCP")
+        headers = {**(headers or {}), "Authorization": f"users API-Key {self.api_key}"}
         async with self.client.stream(method, self.origin + path, headers=headers, **kwargs) as response:
             status = response.status_code
             if status in REFUSAL_STATUSES:
@@ -97,38 +82,13 @@ class SlidesAPI:
                 raise ToolError("Slides returned an unexpected response format")
             body = bytearray()
             async for chunk in response.aiter_bytes():
-                if len(body) + len(chunk) > max_bytes:
+                if len(body) + len(chunk) > MAX_RESPONSE_BYTES:
                     raise ToolError("Slides response exceeded the adapter limit")
                 body.extend(chunk)
             try:
                 return status, json.loads(body, parse_constant=_invalid_json_constant)
             except (ValueError, RecursionError):
                 raise ToolError("Slides returned invalid JSON") from None
-
-    async def get_token(self, rejected: str | None = None) -> str:
-        if not self.email or not self.password:
-            raise ToolError("Configure SLIDES_EMAIL and SLIDES_PASSWORD_FILE for your Slides account, then reload MCP")
-        async with self.auth_lock:
-            now = time.time()
-            if self.session and self.session.token == rejected:
-                self.session = None
-            if self.session and self.session.expires > now + REFRESH_WINDOW_SECONDS:
-                return self.session.token
-            if self.session and self.session.expires > now:
-                status, body = await self.request("POST", "/api/users/refresh-token", token=self.session.token,
-                                                  max_bytes=MAX_AUTH_BYTES)
-                if status not in {401, 403}:
-                    self.session = _read_session(status, body, "refreshedToken")
-                    return self.session.token
-                self.session = None
-            if time.monotonic() < self.next_login:
-                raise ToolError("Slides sign-in unavailable. Try again in a moment")
-            self.next_login = time.monotonic() + AUTH_COOLDOWN_SECONDS
-            status, body = await self.request("POST", "/api/users/login", max_bytes=MAX_AUTH_BYTES,
-                                              json={"email": self.email, "password": self.password})
-            self.session = _read_session(status, body, "token")
-            self.next_login = 0.0
-            return self.session.token
 
     def check_upload_link(self, url):
         origin = None
@@ -204,16 +164,7 @@ class SlidesAPI:
                 options["headers"] = {"Content-Type": "application/json"}
         try:
             async with asyncio.timeout(REQUEST_DEADLINE_SECONDS), self.slots:
-                token = await self.get_token()
-                status, body = await self.request(operation.method, path, token=token, **options)
-                if status == 401:
-                    if operation.method == "GET" and not operation.write:
-                        token = await self.get_token(rejected=token)
-                        status, body = await self.request(operation.method, path, token=token, **options)
-                    else:
-                        async with self.auth_lock:
-                            if self.session and self.session.token == token:
-                                self.session = None
+                status, body = await self.request(operation.method, path, **options)
                 if not 200 <= status < 300:
                     message = f"Slides rejected the request (HTTP {status})"
                     if status in RESTART_STATUSES:
@@ -279,16 +230,6 @@ def refusal_reason(body):
 
 def _invalid_json_constant(value):
     raise ValueError("Non-finite JSON value")
-
-
-def _read_session(status, body, key):
-    if status != 200 or not isinstance(body, dict):
-        raise ToolError("Slides sign-in or refresh failed. Check the configured Slides user")
-    token, expires = body.get(key), body.get("exp")
-    if (not isinstance(token, str) or len(token) > 16_384 or not JWT.fullmatch(token) or
-            type(expires) is not int or expires <= time.time()):
-        raise ToolError("Slides returned an invalid login session")
-    return Session(token, expires)
 
 
 def bounded_json(value):

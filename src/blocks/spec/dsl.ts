@@ -191,6 +191,8 @@ export interface PayloadFieldMeta {
   adminFieldComponent?: string;
   /** Hide the native field UI while retaining the field in form state. */
   adminHidden?: boolean;
+  /** Require explicit author input on create, even for custom-editor fields with UI defaults. */
+  authoringRequired?: boolean;
   /** Initial collapsed state for native array rows. */
   initCollapsed?: boolean;
   /** Custom Payload validator retained by the emitted field. */
